@@ -1,0 +1,21 @@
+version: '3.8'
+services:
+    admin:
+        build:
+            context: .
+            dockerfile: Dockerfile
+            args:
+                - VITE_API_URL=${VITE_API_URL:-http://localhost:3000/api/v1}
+
+        container_name: admin
+        ports:
+            - '3001:3000'
+        environment:
+            - NODE_ENV=production
+            - VITE_API_URL=${VITE_API_URL:-http://localhost:3000/api/v1}
+        networks:
+            - coolify
+
+networks:
+    coolify:
+        external: true

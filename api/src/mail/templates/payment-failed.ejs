@@ -1,0 +1,62 @@
+<h2>❌ Payment Failed</h2>
+
+<p>Hi <%= (user.firstName || '') %> <%= (user.lastName || '') %>,</p>
+
+<p>
+  We're sorry, but your payment for <strong><%= course ? course.title : 'your course' %></strong> was
+  unsuccessful.
+</p>
+
+<div
+  style="
+    background-color: #f8d7da;
+    padding: 20px;
+    border-radius: 8px;
+    margin: 20px 0;
+    border-left: 4px solid #dc3545;
+  "
+>
+  <h3>Payment Details:</h3>
+  <ul>
+    <li><strong>Order Number:</strong> <%= order ? order.orderNumber : 'N/A' %></li>
+    <li><strong>Invoice Number:</strong> <%= invoice ? invoice.invoiceNo : 'N/A' %></li>
+    <li><strong>Amount:</strong> <%= invoice ? invoice.formattedAmount : 'N/A' %></li>
+    <li><strong>Payment Method:</strong> <%= paymentMethod ? paymentMethod.name : 'N/A' %></li>
+    <li>
+      <strong>Failure Reason:</strong> <%= failureReason || 'Payment was declined' %>
+    </li>
+  </ul>
+</div>
+
+<% if (retryPaymentUrl) { %>
+<div style="margin: 30px 0;">
+  <a href="<%= retryPaymentUrl %>" 
+     style="
+       background-color: #dc3545;
+       color: white;
+       padding: 12px 24px;
+       text-decoration: none;
+       border-radius: 5px;
+       display: inline-block;
+       font-weight: bold;
+     ">
+    Try Payment Again
+  </a>
+</div>
+<% } %>
+
+<div style="margin: 20px 0;">
+  <p><strong>What's next?</strong></p>
+  <ul>
+    <li>Your invoice is attached to this email for your records</li>
+    <% if (retryPaymentUrl) { %>
+    <li>You can retry the payment using the button above</li>
+    <% } %>
+    <% if (invoiceUrl) { %>
+    <li>Or <a href="<%= invoiceUrl %>">view your invoice online</a></li>
+    <% } %>
+    <% if (dashboardUrl) { %>
+    <li>Visit your <a href="<%= dashboardUrl %>">dashboard</a> to manage your orders</li>
+    <% } %>
+  </ul>
+</div>

@@ -1,0 +1,19 @@
+<h2>Welcome to SOMRevision, <%= user.firstName %> <%= user.lastName %>!</h2>
+
+<p>Thank you for joining our learning community. We're excited to have you on board!</p>
+
+<p>Here's what you can do to get started:</p>
+
+<ul>
+  <li>Explore our course catalog</li>
+  <li>Complete your profile</li>
+  <li>Join our community discussions</li>
+  <li>Set your learning goals</li>
+</ul>
+
+<% if (!user.isVerified) { %>
+  <p><strong>Important:</strong> Please verify your email address to unlock all features.</p>
+  <a href="<%= verificationUrl %>" class="button">Verify Email Address</a>
+<% } %>
+
+<p>If you have any questions, feel free to reach out to our support team.</p>

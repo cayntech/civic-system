@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= subject %></title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: 'Syne', Arial, sans-serif;
+        background-color: #f8f7ff; /* light secondary color */
+        color: #333333;
+      }
+      .wrapper {
+        width: 100%;
+        max-width: 600px;
+        margin: 30px auto;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+      }
+      .header {
+        background-color: #19172d; /* dark primary color */
+        padding: 30px 20px;
+        text-align: center;
+      }
+      .header img {
+        max-width: 200px;
+      }
+      .content {
+        background-color: #ffffff; /* white body */
+        padding: 40px;
+        text-align: left; /* normal alignment */
+        line-height: 1.6;
+      }
+      .footer {
+        background-color: #f8f7ff; /* light color */
+        padding: 30px 20px;
+        text-align: center;
+        font-size: 12px;
+        color: #888888; /* dark text for light background */
+      }
+      .footer a {
+        color: #6a44d4; /* primary link color */
+        text-decoration: none;
+        font-weight: 500;
+      }
+      .button {
+        display: inline-block;
+        background-color: #6a44d4;
+        color: #ffffff !important;
+        padding: 14px 28px;
+        text-decoration: none;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 16px;
+      }
+      .social-links {
+        padding-bottom: 20px;
+      }
+      .social-links a {
+        margin: 0 8px;
+        color: #888888; /* dark text */
+        font-weight: normal;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrapper">
+      <div class="header">
+        <img src="cid:light_logo" alt="SOMRevision Logo" />
+      </div>
+      <div class="content" style="font-size: 16px"><%- body %></div>
+      <div class="footer">
+        <div class="social-links">
+          <a href="https://x.com/SOMRevision" target="_blank">Twitter</a>
+          <a href="https://github.com/xaydar" target="_blank">GitHub</a>
+          <a href="https://linkedin.com/in/SOMRevision" target="_blank"
+            >LinkedIn</a
+          >
+        </div>
+        <p style="margin: 0 0 10px">
+          Copyright &copy; <%= new Date().getFullYear() %> SOMRevision. All
+          rights reserved.
+        </p>
+        <p style="margin: 0">
+          <a href="#">Unsubscribe</a> &nbsp;&middot;&nbsp;
+          <a href="#">Privacy Policy</a> &nbsp;&middot;&nbsp;
+          <a href="#">Support</a>
+        </p>
+      </div>
+    </div>
+  </body>
+</html>

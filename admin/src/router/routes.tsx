@@ -1,0 +1,163 @@
+import React from 'react';
+import { Navigate } from 'react-router-dom';
+
+
+// Not Found
+import NotFound from '../pages/404';
+
+// Authentication
+import Login from '../pages/login';
+import LockScreen from '../pages/login/LockScreen';
+
+// Unauthorized
+import Unauthorized from '../components/errors/Unauthorized';
+
+// Users
+import Users from '../pages/user';
+
+// Profile
+import Profile from '../pages/profile';
+
+
+// Search
+import SearchResults from '../pages/search/SearchResults';
+
+//* settings
+import Settings from '../pages/settings';
+import SettingsRoles from '../pages/settings/roles';
+import SettingsSmsProviders from '../pages/settings/sms_providers';
+import Dashboard from '../pages/Index';
+import MailSettings from '../pages/settings/mail';
+
+
+// Define route types
+export type RouteConfig = {
+    path: string;
+    element: React.ReactNode;
+    layout: 'default' | 'blank';
+    errorElement?: React.ReactNode;
+    isPublic?: boolean;
+    redirectAuthenticated?: boolean; // New option to redirect authenticated users
+    children?: RouteConfig[];
+    resource?: string;
+    action?: string | string[];
+};
+
+// Public routes - accessible without authentication
+export const publicRoutes: RouteConfig[] = [
+    // auth
+    {
+        path: '/auth/login',
+        element: <Login />,
+        layout: 'blank',
+        isPublic: true,
+        redirectAuthenticated: true,
+    },
+    // Unauthorized page should be public
+    {
+        path: '/unauthorized',
+        element: <Unauthorized />,
+        layout: 'blank',
+        isPublic: true,
+    },
+    // 404 page should also be public
+    {
+        path: '*',
+        element: <NotFound />,
+        layout: 'blank',
+        isPublic: true,
+    },
+];
+
+// Protected routes - require authentication
+export const protectedRoutes: RouteConfig[] = [
+    // Redirect from root to users
+    {
+        path: '/',
+        element: <Dashboard />,
+        layout: 'default',
+        isPublic: false, // Protected route
+        resource: 'Users',
+        action: 'read',
+    },
+
+    // Lock Screen (protected, blank layout, no permission required)
+    {
+        path: '/auth/lockscreen',
+        element: <LockScreen />,
+        layout: 'blank',
+        isPublic: true,
+    },
+
+
+    // Users
+
+    {
+        path: '/users',
+        element: <Users />,
+        layout: 'default',
+        isPublic: false,
+    },
+
+
+    // Profile
+    {
+        path: '/auth/profile',
+        element: <Profile />,
+        layout: 'default',
+        isPublic: false,
+        resource: 'Profile',
+        action: 'read',
+    },
+
+    // Search
+    {
+        path: '/search',
+        element: <SearchResults />,
+        layout: 'default',
+        isPublic: false,
+        resource: 'Search',
+        action: 'read',
+    },
+
+    //* SETTINGS SECTION
+    {
+        path: '/settings',
+        element: <Settings />,
+        layout: 'default',
+        isPublic: false,
+        resource: 'Settings',
+        action: 'manage',
+        children: [
+            {
+                path: 'roles',
+                element: <SettingsRoles />,
+                layout: 'default',
+                isPublic: false,
+                resource: 'Roles',
+                action: 'read',
+            },
+            {
+                path: 'mail',
+                element: <MailSettings />,
+                layout: 'default',
+                isPublic: false,
+                resource: 'Mail',
+                action: 'read',
+            },
+
+            {
+                path: 'sms-providers',
+                element: <SettingsSmsProviders />,
+                layout: 'default',
+                isPublic: false,
+                resource: 'SmsProviders',
+                action: 'read',
+            },
+        ],
+    },
+
+];
+
+// Combine all routes
+export const routes: RouteConfig[] = [...publicRoutes, ...protectedRoutes];

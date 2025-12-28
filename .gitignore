@@ -1,0 +1,19 @@
+# Dependencies
+admin/node_modules/
+api/node_modules/
+node_modules/
+
+# Build outputs
+admin/dist/
+api/dist/
+dist/
+
+# Environment files
+admin/.env
+api/.env
+.env
+.env.local
+
+# Logs
+*.log
+logs/

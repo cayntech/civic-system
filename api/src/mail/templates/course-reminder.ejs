@@ -1,0 +1,32 @@
+<h2>📚 Continue Your Learning Journey</h2>
+
+<p>Hi <%= user.firstName %>,</p>
+
+<p>We noticed you haven't been active in <strong><%= course.title %></strong> for <%= daysSinceLastActivity %> days.</p>
+
+<div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0;">
+  <h3>Your Progress:</h3>
+  <p><strong><%= progressPercentage %>% Complete</strong></p>
+  <p>You're making great progress! Keep going to reach 100%.</p>
+</div>
+
+<p>You're making great progress! Don't let your momentum slip away. Here's what you can do to get back on track:</p>
+
+<ul>
+  <li>Complete the next lesson</li>
+  <li>Review previous materials</li>
+  <li>Join course discussions</li>
+  <li>Take practice quizzes</li>
+</ul>
+
+<a href="<%= courseUrl %>" class="button">Continue Learning</a>
+
+<p><strong>Need motivation?</strong></p>
+<ul>
+  <li>Set aside 30 minutes each day for learning</li>
+  <li>Find a study buddy or join study groups</li>
+  <li>Reward yourself for completing milestones</li>
+  <li>Remember your learning goals</li>
+</ul>
+
+<p>Your learning journey is important to us. We're here to support you every step of the way!</p>

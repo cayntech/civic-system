@@ -1,0 +1,58 @@
+/* eslint-disable prettier/prettier */
+import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
+import { AuthModule } from './auth/auth.module';
+import { MailModule } from './mail/mail.module';
+import { RoleModule } from './role/role.module';
+import { UserModule } from './user/user.module';
+import { SmsModule } from './sms/sms.module';
+
+import { CommonModule } from './common/common.module';
+
+// import { BunnyModule } from './utils/bunny/bunny.module';
+
+import bunnyConfig from './config/bunny.config';
+import config from './config/config';
+import { DatabaseModule } from './database/database.module';
+import { DashboardModule } from './dashboard/dashboard.module';
+import { ReportModule } from './report/report.module';
+import { GlobalSearchModule } from './global-search/global-search.module';
+
+@Module({
+  imports: [
+    // Configuration
+    ConfigModule.forRoot({
+      isGlobal: true,
+      load: [config, bunnyConfig],
+    }),
+    // Database
+    DatabaseModule,
+
+    // Core Modules
+    CommonModule,
+
+    // Authentication & Authorization
+    UserModule,
+    RoleModule,
+    AuthModule,
+
+    // Communication
+    SmsModule,
+
+    // Communication
+    MailModule,
+
+    DashboardModule,
+
+    // Reports
+    ReportModule,
+
+    // Global Search
+    GlobalSearchModule,
+  ],
+  controllers: [AppController],
+  providers: [AppService],
+})
+export class AppModule { }

@@ -1,0 +1,40 @@
+<h2>🔄 Subscription Renewal Reminder</h2>
+
+<p>Hi <%= user.firstName %>,</p>
+
+<p>Your subscription to <strong><%= subscription.planName %></strong> will renew automatically on <strong><%= renewalDate %></strong>.</p>
+
+<div style="background-color: #fff3cd; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #ffc107;">
+  <h3>Renewal Details:</h3>
+  <ul>
+    <li><strong>Plan:</strong> <%= subscription.planName %></li>
+    <li><strong>Amount:</strong> $<%= subscription.amount %></li>
+    <li><strong>Renewal Date:</strong> <%= renewalDate %></li>
+    <li><strong>Days Until Renewal:</strong> <%= daysUntilRenewal %> days</li>
+  </ul>
+</div>
+
+<p><strong>What's included in your subscription:</strong></p>
+<ul>
+  <li>Access to all premium courses</li>
+  <li>Priority support</li>
+  <li>Exclusive content</li>
+  <li>Certificate downloads</li>
+  <li>Advanced analytics</li>
+</ul>
+
+<p>If you want to continue enjoying these benefits, no action is needed - your subscription will renew automatically.</p>
+
+<a href="<%= renewalUrl %>" class="button">Manage Subscription</a>
+
+<p><strong>Need to make changes?</strong></p>
+<ul>
+  <li>Update payment method</li>
+  <li>Change subscription plan</li>
+  <li>Cancel auto-renewal</li>
+  <li>Update billing information</li>
+</ul>
+
+<p>If you have any questions about your subscription, please contact our support team.</p>
+
+<p>Thank you for being part of our learning community!</p>

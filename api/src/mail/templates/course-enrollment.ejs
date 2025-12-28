@@ -1,0 +1,30 @@
+<h2>Welcome to <%= course.title %>, <%= user.firstName %> <%= user.lastName %>!</h2>
+
+<p>Congratulations! You've successfully enrolled in <strong><%= course.title %></strong>.</p>
+
+<div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0;">
+  <h3>Course Details:</h3>
+  <ul>
+    <li><strong>Course:</strong> <%= course.title %></li>
+    <li><strong>Instructor:</strong> <%= instructor.firstName %> <%= instructor.lastName %></li>
+    <li><strong>Duration:</strong> <%= course.duration || 'Self-paced' %></li>
+    <li><strong>Level:</strong> <%= course.level.name %></li>
+    <% if (plan) { %>
+      <li><strong>Plan:</strong> <%= plan.name %> - $<%= plan.salePrice %></li>
+    <% } %>
+  </ul>
+</div>
+
+<p>You can now access your course materials and start learning immediately.</p>
+
+<a href="<%= courseUrl %>" class="button">Start Learning</a>
+
+<p><strong>What's next?</strong></p>
+<ul>
+  <li>Review the course syllabus</li>
+  <li>Complete the first lesson</li>
+  <li>Join course discussions</li>
+  <li>Track your progress</li>
+</ul>
+
+<p>If you have any questions about the course, feel free to reach out to your instructor or our support team.</p>

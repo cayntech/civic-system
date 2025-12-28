@@ -1,0 +1,36 @@
+<h2>🎉 Congratulations, <%= user.firstName %> <%= user.lastName %>!</h2>
+
+<p>You've successfully completed <strong><%= course.title %></strong>!</p>
+
+<div style="background-color: #e8f5e8; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #28a745;">
+  <h3>🎓 Course Completion Summary:</h3>
+  <ul>
+    <li><strong>Course:</strong> <%= course.title %></li>
+    <li><strong>Completion Date:</strong> <%= completionDate %></li>
+    <li><strong>Final Score:</strong> <%= finalScore %>%</li>
+    <li><strong>Time Spent:</strong> <%= timeSpent %></li>
+  </ul>
+</div>
+
+<% if (course.hasCertificate) { %>
+  <p><strong>🎖️ Certificate Available!</strong> You've earned a certificate for completing this course.</p>
+  <a href="<%= certificateUrl %>" class="button">Download Certificate</a>
+<% } %>
+
+<p><strong>What you've accomplished:</strong></p>
+<ul>
+  <li>Mastered key concepts and skills</li>
+  <li>Completed all course materials</li>
+  <li>Demonstrated your knowledge</li>
+  <li>Added valuable skills to your portfolio</li>
+</ul>
+
+<p><strong>Next steps:</strong></p>
+<ul>
+  <li>Share your achievement on social media</li>
+  <li>Add the certificate to your LinkedIn profile</li>
+  <li>Explore related courses to continue learning</li>
+  <li>Leave a review to help other learners</li>
+</ul>
+
+<a href="<%= reviewUrl %>" class="button" style="background-color: #6c757d;">Leave a Review</a>
