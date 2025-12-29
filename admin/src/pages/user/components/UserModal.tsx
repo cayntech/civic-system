@@ -16,7 +16,7 @@ const UserModal: React.FC<UserModalProps> = ({ isOpen, setIsOpen, userToEdit, us
 
     return (
         <GenericModal isOpen={isOpen} setIsOpen={setIsOpen} title={isEditMode ? 'Edit User' : 'New User'} maxWidth="3xl">
-            <UserForm userToEdit={userToEdit} onClose={() => setIsOpen(false)} userType={userType} />
+            <UserForm userToEdit={userToEdit} onClose={() => setIsOpen(false)} />
         </GenericModal>
     );
 };

@@ -19,6 +19,8 @@ import { DatabaseModule } from './database/database.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { ReportModule } from './report/report.module';
 import { GlobalSearchModule } from './global-search/global-search.module';
+import { LocationModule } from './location/location.module';
+import { CampaignModule } from './campaign/campaign.module';
 
 @Module({
   imports: [
@@ -51,6 +53,8 @@ import { GlobalSearchModule } from './global-search/global-search.module';
 
     // Global Search
     GlobalSearchModule,
+    LocationModule,
+    CampaignModule,
   ],
   controllers: [AppController],
   providers: [AppService],

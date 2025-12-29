@@ -14,6 +14,8 @@ import Unauthorized from '../components/errors/Unauthorized';
 
 // Users
 import Users from '../pages/user';
+import Locations from '../pages/location';
+import Campaigns from '../pages/campaign';
 
 // Profile
 import Profile from '../pages/profile';
@@ -95,6 +97,18 @@ export const protectedRoutes: RouteConfig[] = [
     {
         path: '/users',
         element: <Users />,
+        layout: 'default',
+        isPublic: false,
+    },
+    {
+        path: '/locations',
+        element: <Locations />,
+        layout: 'default',
+        isPublic: false,
+    },
+    {
+        path: '/campaigns',
+        element: <Campaigns />,
         layout: 'default',
         isPublic: false,
     },

@@ -28,6 +28,8 @@ import { reviewApi } from './api/reviewApi';
 import { dashboardApi } from './api/dashboardApi';
 import { globalSearchApi } from './api/globalSearchApi';
 import { reportApi } from './api/reportApi';
+import { locationApi } from './api/locationApi';
+import { campaignApi } from './api/campaignApi';
 
 const rootReducer = combineReducers({
     themeConfig: themeConfigSlice,
@@ -58,6 +60,8 @@ const rootReducer = combineReducers({
     [dashboardApi.reducerPath]: dashboardApi.reducer,
     [globalSearchApi.reducerPath]: globalSearchApi.reducer,
     [reportApi.reducerPath]: reportApi.reducer,
+    [locationApi.reducerPath]: locationApi.reducer,
+    [campaignApi.reducerPath]: campaignApi.reducer,
 });
 
 export const store = configureStore({
@@ -101,7 +105,9 @@ export const store = configureStore({
             reviewApi.middleware,
             dashboardApi.middleware,
             globalSearchApi.middleware,
-            reportApi.middleware
+            reportApi.middleware,
+            locationApi.middleware,
+            campaignApi.middleware
         ),
     devTools: process.env.NODE_ENV !== 'production',
 });

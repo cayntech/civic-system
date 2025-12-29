@@ -1,5 +1,5 @@
 // Import Lucide icons
-import { LayoutDashboard, Users, Settings, Trash2, ClipboardList, Folder, BookOpen, Star, CreditCard, Bell, BarChart2, ShoppingCart, UserCheck } from 'lucide-react';
+import { LayoutDashboard, Users, Settings, Trash2, ClipboardList, Folder, BookOpen, Star, CreditCard, Bell, BarChart2, ShoppingCart, UserCheck, MapPin, Megaphone } from 'lucide-react';
 
 // Import interface
 import { MenuItem } from '../types/sidebar';
@@ -20,6 +20,34 @@ export const sidebarMenu: MenuItem[] = [
         resource: 'Report',
         action: 'read',
     },
+
+    // receipts
+
+
+
+
+    //* CONTENT MANAGEMENT SECTION
+    {
+        title: 'content_management',
+        isSection: true,
+        resource: 'ContentManagement', // Assuming a generic resource or specific check
+        action: ['read', 'manage'],
+    },
+    {
+        title: 'locations',
+        icon: MapPin,
+        path: '/locations',
+        resource: 'Location',
+        action: ['read', 'create', 'update', 'delete'],
+    },
+    {
+        title: 'campaigns',
+        icon: Megaphone,
+        path: '/campaigns',
+        resource: 'Campaign',
+        action: ['read', 'create', 'update', 'delete'],
+    },
+
 
 
     //* CONFIGURATION SECTION
