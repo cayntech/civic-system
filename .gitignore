@@ -8,12 +8,7 @@ admin/dist/
 api/dist/
 dist/
 
-# Environment files
-admin/.env
-api/.env
-.env
-.env.local
-
+ 
 # Logs
 *.log
 logs/

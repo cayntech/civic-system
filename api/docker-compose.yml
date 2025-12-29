@@ -7,7 +7,7 @@ services:
       args:
         - BUILD_DATE=${BUILD_DATE}
         - NODE_ENV=production
-    container_name: somrevision-backend
+    container_name: backend
     env_file:
       - .env
     environment:
