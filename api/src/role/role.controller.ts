@@ -93,18 +93,6 @@ export class RoleController extends BaseController<RoleDocument> {
     @Param('id') id: string,
     @Body() updateRolePermissionsDto: UpdateRolePermissionsDto,
   ): Promise<RoleDocument> {
-    // Debug logging to see what's being received
-    console.log('=== DEBUG: Role Permissions Update ===');
-    console.log('Role ID:', id);
-    console.log(
-      'Received DTO:',
-      JSON.stringify(updateRolePermissionsDto, null, 2),
-    );
-    console.log(
-      'Ability array:',
-      JSON.stringify(updateRolePermissionsDto.ability, null, 2),
-    );
-
     const result = await this.roleService.updateRolePermissions(
       id,
       updateRolePermissionsDto.ability,
