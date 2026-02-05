@@ -5,7 +5,6 @@
 import {
   Injectable,
   UnauthorizedException,
-  ConflictException,
   BadRequestException,
   Logger,
 } from '@nestjs/common';
@@ -15,7 +14,7 @@ import { Model, Types } from 'mongoose';
 import * as bcrypt from 'bcrypt';
 import { User, UserDocument } from '../user/schemas/user.schema';
 import { Role } from '../role/schemas/role.schema';
-import { RegisterDto, LoginDto } from './dto/auth.dto';
+import { LoginDto } from './dto/auth.dto';
 import { ConfigService } from '@nestjs/config';
 import { PopulatedUserDocument } from '../user/types/user.types';
 import { MailService } from '../mail/mail.service';
@@ -39,14 +38,6 @@ export class AuthService {
   private readonly accessTokenExpiration: string;
   private readonly refreshTokenExpiration: string;
   private readonly jwtSecret: string;
-  // Test login bypass configuration
-  private readonly testPhoneNumber: string;
-  private readonly testStaticOtp: string;
-  private userRoleId: Types.ObjectId | null = null;
-  private otpStorage: Map<
-    string,
-    { otp: string; expiresAt: Date; attempts: number }
-  > = new Map();
 
   constructor(
     @InjectModel(User.name) private userModel: Model<UserDocument>,
@@ -67,26 +58,8 @@ export class AuthService {
       throw new Error('JWT_SECRET must be defined in environment variables');
     }
     this.jwtSecret = jwtSecret;
-
-    // Initialize user role ID
-    this.initializeUserRole();
-
-    // Initialize test login bypass (can be overridden via env vars)
-    this.testPhoneNumber = (
-      this.configService.get<string>('TEST_PHONE_NUMBER') || '252618302314'
-    ).replace(/\D/g, '');
-    this.testStaticOtp =
-      this.configService.get<string>('TEST_STATIC_OTP') || '123456';
   }
 
-  private async initializeUserRole() {
-    const userRole = await this.roleModel
-      .findOne({ name: 'Student' })
-      .select('_id');
-    if (userRole) {
-      this.userRoleId = userRole._id;
-    }
-  }
 
   private async generateTokens(userId: string, email: string) {
     // Increment sessionVersion to invalidate all existing tokens
@@ -139,10 +112,6 @@ export class AuthService {
     return randomBytes(32).toString('hex');
   }
 
-  private generateVerificationUrl(token: string): string {
-    const frontendUrl = this.configService.get<string>('FRONTEND_URL');
-    return `${frontendUrl}/auth/verify-email?token=${token}`;
-  }
 
   private generateResetPasswordUrl(token: string): string {
     const frontendUrl = this.configService.get<string>('FRONTEND_URL');
@@ -528,135 +497,6 @@ export class AuthService {
     }
   }
 
-  /**
-   * Validate if access token is still valid
-   * Used for checking token expiry without making unnecessary API calls
-   */
-  async validateAccessToken(token: string): Promise<{
-    valid: boolean;
-    expired?: boolean;
-    reason?: string;
-  }> {
-    try {
-      const decoded = this.jwtService.verify(token, {
-        secret: this.jwtSecret,
-      });
-
-      // Check if user still exists and is active
-      const user = await this.userModel
-        .findById(decoded.sub)
-        .select('status sessionVersion')
-        .lean();
-
-      if (!user) {
-        return { valid: false, reason: 'User not found' };
-      }
-
-      if (user.status !== 'active') {
-        return { valid: false, reason: `Account is ${user.status}` };
-      }
-
-      // Check session version
-      if (decoded.sessionVersion !== undefined && user.sessionVersion !== undefined) {
-        if (decoded.sessionVersion !== user.sessionVersion) {
-          return { valid: false, reason: 'Session invalidated' };
-        }
-      }
-
-      return { valid: true };
-    } catch (error) {
-      if (error.name === 'TokenExpiredError') {
-        return { valid: false, expired: true, reason: 'Token expired' };
-      }
-      return { valid: false, reason: error.message };
-    }
-  }
-
-  async verifyEmail(token: string) {
-    try {
-      // Find user with the verification token
-      const user = await this.userModel.findOne({
-        verificationToken: token,
-        verificationTokenExpires: { $gt: new Date() },
-        isVerified: false,
-      });
-
-      if (!user) {
-        throw new UnauthorizedException(
-          'Invalid or expired verification token',
-        );
-      }
-
-      // Update user to verified and clear verification token
-      await this.userModel.findByIdAndUpdate(user._id, {
-        isVerified: true,
-        $unset: { verificationToken: 1, verificationTokenExpires: 1 },
-      });
-
-      // Get updated user data without sensitive fields
-      const updatedUser = await this.userModel
-        .findById(user._id)
-        .select(
-          '-password -verificationToken -verificationTokenExpires -refreshToken -resetPasswordToken -resetTokenExpires -currentSessionToken',
-        );
-
-      return {
-        success: true,
-        message: 'Email verified successfully',
-        user: updatedUser,
-      };
-    } catch (error) {
-      if (error instanceof UnauthorizedException) {
-        throw error;
-      }
-      throw new UnauthorizedException('Email verification failed');
-    }
-  }
-
-  async resendVerification(email: string) {
-    try {
-      // Find user by email
-      const user = await this.userModel.findOne({
-        email,
-        isVerified: false,
-      });
-
-      if (!user) {
-        throw new UnauthorizedException('User not found or already verified');
-      }
-
-      // Generate new verification token
-      const verificationToken = this.generateVerificationToken();
-      const verificationUrl = this.generateVerificationUrl(verificationToken);
-
-      // Update user with new verification token
-      await this.userModel.findByIdAndUpdate(user._id, {
-        verificationToken,
-        verificationTokenExpires: new Date(Date.now() + 30 * 60 * 1000), // 30 minutes
-      });
-
-      // Send new verification email
-      const emailResult = await this.mailService.sendAccountVerificationEmail(
-        user,
-        verificationUrl,
-        (user as any).createdAt,
-      );
-
-      if (!emailResult.success) {
-        throw new Error('Failed to send verification email');
-      }
-
-      return {
-        success: true,
-        message: 'Verification email sent successfully',
-      };
-    } catch (error) {
-      if (error instanceof UnauthorizedException) {
-        throw error;
-      }
-      throw new UnauthorizedException('Failed to resend verification email');
-    }
-  }
 
   async forgotPassword(email: string) {
     try {
@@ -761,25 +601,6 @@ export class AuthService {
 
 
 
-  async validateUser(email: string, password: string): Promise<any> {
-    const user = (await this.userModel
-      .findOne({ email })
-      .select('+password')
-      .populate('role')
-      .lean()) as unknown as PopulatedUserDocument;
-
-    if (!user) {
-      return null;
-    }
-
-    const isPasswordValid = await bcrypt.compare(password, user.password);
-    if (!isPasswordValid) {
-      return null;
-    }
-
-    const { password: _, ...result } = user;
-    return result;
-  }
 
   async getUserByEmail(email: string): Promise<PopulatedUserDocument | null> {
     console.log('🔍 AuthService - Getting user by email:', email);

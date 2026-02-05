@@ -20,12 +20,10 @@ import {
   Enable2FADto,
   ForgotPasswordDto,
   LoginDto,
-  ResendVerificationDto,
   ResetPasswordDto,
   UnlockSessionDto,
   Verify2FABackupCodeDto,
   Verify2FADto,
-  VerifyEmailDto
 } from './dto/auth.dto';
 
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
@@ -43,14 +41,6 @@ export class AuthController {
     return this.authService.login(loginDto);
   }
 
-  @Public()
-  @Post('login/admin')
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Login with email and password' })
-  async loginAdmin(@Body() loginDto: LoginDto) {
-    loginDto.type = 'dashboard';
-    return this.authService.login(loginDto);
-  }
 
   @Post('refresh')
   @Public()
@@ -60,19 +50,9 @@ export class AuthController {
     @Body('userId') userId: string,
     @Body('refreshToken') refreshToken: string,
   ) {
-    console.log("refresh token", userId, refreshToken);
-    console.log("refresh token", userId, refreshToken);
     return this.authService.refreshAccessToken(userId, refreshToken);
   }
 
-  @Post('validate-token')
-  @Public()
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Validate access token without full authentication' })
-  async validateToken(@Body('token') token: string) {
-    console.log("validateToken", token);
-    return this.authService.validateAccessToken(token);
-  }
 
   @Post('logout')
   @UseGuards(JwtAuthGuard)
@@ -82,21 +62,6 @@ export class AuthController {
     return this.authService.logout(req.user.sub);
   }
 
-  @Public()
-  @Post('verify-email')
-  @ApiOperation({ summary: 'Verify email with token' })
-  async verifyEmail(@Body() verifyEmailDto: VerifyEmailDto) {
-    return this.authService.verifyEmail(verifyEmailDto.token);
-  }
-
-  @Public()
-  @Post('resend-verification')
-  @ApiOperation({ summary: 'Resend verification email' })
-  async resendVerification(
-    @Body() resendVerificationDto: ResendVerificationDto,
-  ) {
-    return this.authService.resendVerification(resendVerificationDto.email);
-  }
 
   @Public()
   @Post('forgot-password')

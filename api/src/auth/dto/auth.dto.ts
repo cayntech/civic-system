@@ -11,41 +11,6 @@ import {
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
-export class RegisterDto {
-  @ApiProperty()
-  @IsString()
-  @IsNotEmpty()
-  firstName: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsNotEmpty()
-  lastName: string;
-
-  @ApiProperty()
-  @IsEmail()
-  email: string;
-
-  @ApiProperty()
-  @IsString()
-  @MinLength(8)
-  password: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
-  phone?: string;
-
-  @ApiProperty({
-    description: 'Must be true to register',
-    default: true,
-    required: true,
-  })
-  @IsBoolean()
-  @IsNotEmpty()
-  @Equals(true, { message: 'Terms must be accepted to register' })
-  acceptedTerms: boolean;
-}
 
 export class LoginDto {
   @ApiProperty()
@@ -62,18 +27,6 @@ export class LoginDto {
   type?: string;
 }
 
-export class VerifyEmailDto {
-  @ApiProperty({ description: 'Verification token received via email' })
-  @IsString()
-  @IsNotEmpty()
-  token: string;
-}
-
-export class ResendVerificationDto {
-  @ApiProperty({ description: 'Email address to resend verification to' })
-  @IsEmail()
-  email: string;
-}
 
 export class AuthResponseDto {
   @ApiProperty()
@@ -131,37 +84,6 @@ export class ResetPasswordDto {
   newPassword: string;
 }
 
-export class UpdateProfileDto {
-  @ApiProperty({
-    description: 'Curriculum ID',
-    example: '507f1f77bcf86cd799439011',
-    required: false,
-  })
-  @IsOptional()
-  @IsString()
-  @IsMongoId()
-  curriculum?: string;
-
-  @ApiProperty({
-    description: 'Level ID',
-    example: '507f1f77bcf86cd799439012',
-    required: false,
-  })
-  @IsOptional()
-  @IsString()
-  @IsMongoId()
-  level?: string;
-
-  @ApiProperty({
-    description: 'Class ID',
-    example: '507f1f77bcf86cd799439013',
-    required: false,
-  })
-  @IsOptional()
-  @IsString()
-  @IsMongoId()
-  class?: string;
-}
 
 export class ChangePasswordDto {
   @ApiProperty({
