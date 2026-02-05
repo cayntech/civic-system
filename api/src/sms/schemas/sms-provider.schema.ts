@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document, Model, Types } from 'mongoose';
+import { Document, Types } from 'mongoose';
 import mongoosePaginate from 'mongoose-paginate-v2';
 
 import { User } from '../../user/schemas/user.schema';
@@ -51,3 +51,4 @@ SmsProviderSchema.plugin(mongoosePaginate);
 SmsProviderSchema.index({ slug: 1, status: 1 });
 
 export { SmsProviderSchema };
+
