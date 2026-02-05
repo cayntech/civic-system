@@ -11,9 +11,6 @@ import { SmsModule } from './sms/sms.module';
 
 import { CommonModule } from './common/common.module';
 
-// import { BunnyModule } from './utils/bunny/bunny.module';
-
-import bunnyConfig from './config/bunny.config';
 import config from './config/config';
 import { DatabaseModule } from './database/database.module';
 import { DashboardModule } from './dashboard/dashboard.module';
@@ -27,7 +24,7 @@ import { CampaignModule } from './campaign/campaign.module';
     // Configuration
     ConfigModule.forRoot({
       isGlobal: true,
-      load: [config, bunnyConfig],
+      load: [config],
     }),
     // Database
     DatabaseModule,

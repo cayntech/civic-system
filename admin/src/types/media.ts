@@ -12,7 +12,6 @@ export interface IMediaItem {
     isRoot: boolean;
     isCollection: boolean;
     collectionId: string | null;
-    bunnyPath: string | null;
     createdAt: string;
     updatedAt: string;
     // File specific properties

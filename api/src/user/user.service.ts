@@ -12,7 +12,6 @@ import { BaseService } from '../common/services/base.service';
 import * as bcrypt from 'bcrypt';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
-// import { BunnyStorageService } from '../utils/bunny/services/bunny-storage.service';
 import { RoleService } from '../role/role.service';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { CreateUserDto } from './dto/create-user.dto';
@@ -27,7 +26,6 @@ export class UserService extends BaseService<UserDocument> {
   constructor(
     @InjectModel(User.name)
     private userModel: Model<UserDocument> & PaginateModel<UserDocument>,
-    // private readonly bunnyStorageService: BunnyStorageService,
     @Inject(forwardRef(() => RoleService))
     private readonly roleService: RoleService,
   ) {

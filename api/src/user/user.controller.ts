@@ -26,8 +26,6 @@ import {
 } from '../common/dto/pagination-query.dto';
 import { BaseController } from '../common/controllers/base.controller';
 import { User } from '../common/decorators/user.decorator';
-// import { BunnyStorageService } from '../utils/bunny/services/bunny-storage.service';
-
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RoleService } from '../role/role.service';
 import { BulkDeleteUserDto } from './dto/bulk-delete-user.dto';
@@ -54,7 +52,6 @@ import { UserService } from './user.service';
 export class UserController extends BaseController<UserDocument> {
   constructor(
     private readonly userService: UserService,
-    // private readonly bunnyStorageService: BunnyStorageService,
     private readonly roleService: RoleService,
   ) {
     super(userService, 'User');

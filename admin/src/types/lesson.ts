@@ -16,7 +16,6 @@ export enum LessonSource {
     EMBED = 'embed',
     EXTERNAL = 'external',
     TEXT = 'text',
-    BUNNY = 'bunny',
 }
 
 export interface IVideo {
