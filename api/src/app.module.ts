@@ -22,6 +22,8 @@ import { RecipientModule } from './recipient/recipient.module';
 import { RecipientGroupModule } from './recipient-group/recipient-group.module';
 import { SmsMessageModule } from './sms-message/sms-message.module';
 import { SmsDeliveryLogModule } from './sms-delivery-log/sms-delivery-log.module';
+import { FeedbackResponseModule } from './feedback-response/feedback-response.module';
+import { AutoReplyRuleModule } from './auto-reply-rule/auto-reply-rule.module';
 
 @Module({
   imports: [
@@ -60,6 +62,8 @@ import { SmsDeliveryLogModule } from './sms-delivery-log/sms-delivery-log.module
     RecipientGroupModule,
     SmsMessageModule,
     SmsDeliveryLogModule,
+    FeedbackResponseModule,
+    AutoReplyRuleModule,
   ],
   controllers: [AppController],
   providers: [AppService],
