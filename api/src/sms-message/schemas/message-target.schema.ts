@@ -4,7 +4,7 @@ import mongoosePaginate from 'mongoose-paginate-v2';
 
 export type MessageTargetDocument = MessageTarget & Document;
 
-@Schema({ timestamps: true, versionKey: false })
+@Schema({ timestamps: true, versionKey: false, collection: 'message_targets' })
 export class MessageTarget {
     @Prop({ type: Types.ObjectId, ref: 'SmsMessage', required: true })
     smsMessage: Types.ObjectId;

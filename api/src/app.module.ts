@@ -21,6 +21,7 @@ import { CampaignModule } from './campaign/campaign.module';
 import { RecipientModule } from './recipient/recipient.module';
 import { RecipientGroupModule } from './recipient-group/recipient-group.module';
 import { SmsMessageModule } from './sms-message/sms-message.module';
+import { SmsDeliveryLogModule } from './sms-delivery-log/sms-delivery-log.module';
 
 @Module({
   imports: [
@@ -58,6 +59,7 @@ import { SmsMessageModule } from './sms-message/sms-message.module';
     RecipientModule,
     RecipientGroupModule,
     SmsMessageModule,
+    SmsDeliveryLogModule,
   ],
   controllers: [AppController],
   providers: [AppService],

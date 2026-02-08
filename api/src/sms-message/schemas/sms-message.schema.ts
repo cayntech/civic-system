@@ -6,7 +6,7 @@ import { SmsMessageType } from '../enums/sms-message-type.enum';
 
 export type SmsMessageDocument = SmsMessage & Document;
 
-@Schema({ timestamps: true, versionKey: false })
+@Schema({ timestamps: true, versionKey: false, collection: 'sms_messages' })
 export class SmsMessage {
     @Prop({ type: Types.ObjectId, ref: 'Campaign', required: true })
     campaign: Types.ObjectId;
