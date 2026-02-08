@@ -122,7 +122,7 @@ export async function sendHormuudSmsBasic(
   refId: string = Date.now().toString(),
 ): Promise<HormuudSmsResponse> {
   const apiUrl = 'https://smsapi.hormuud.com/api/sms/Send';
-  const senderId = 'SOM Revision';
+  const senderId = 'Hopeline';
 
   try {
     // Generate authorization header

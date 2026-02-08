@@ -19,6 +19,7 @@ import { GlobalSearchModule } from './global-search/global-search.module';
 import { LocationModule } from './location/location.module';
 import { CampaignModule } from './campaign/campaign.module';
 import { RecipientModule } from './recipient/recipient.module';
+import { RecipientGroupModule } from './recipient-group/recipient-group.module';
 
 @Module({
   imports: [
@@ -54,6 +55,7 @@ import { RecipientModule } from './recipient/recipient.module';
     LocationModule,
     CampaignModule,
     RecipientModule,
+    RecipientGroupModule,
   ],
   controllers: [AppController],
   providers: [AppService],
