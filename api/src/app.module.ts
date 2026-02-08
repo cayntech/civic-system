@@ -20,6 +20,7 @@ import { LocationModule } from './location/location.module';
 import { CampaignModule } from './campaign/campaign.module';
 import { RecipientModule } from './recipient/recipient.module';
 import { RecipientGroupModule } from './recipient-group/recipient-group.module';
+import { SmsMessageModule } from './sms-message/sms-message.module';
 
 @Module({
   imports: [
@@ -56,6 +57,7 @@ import { RecipientGroupModule } from './recipient-group/recipient-group.module';
     CampaignModule,
     RecipientModule,
     RecipientGroupModule,
+    SmsMessageModule,
   ],
   controllers: [AppController],
   providers: [AppService],

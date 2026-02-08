@@ -1,0 +1,29 @@
+import { Module } from '@nestjs/common';
+import { MongooseModule } from '@nestjs/mongoose';
+import { CaslModule } from '../common/casl/casl.module';
+import { SmsMessageController } from './sms-message.controller';
+import { SmsMessageService } from './sms-message.service';
+import { SmsMessage, SmsMessageSchema } from './schemas/sms-message.schema';
+import { MessageTarget, MessageTargetSchema } from './schemas/message-target.schema';
+import { RecipientModule } from '../recipient/recipient.module';
+import { LocationModule } from '../location/location.module';
+import { RecipientGroupModule } from '../recipient-group/recipient-group.module';
+import { Recipient, RecipientSchema } from '../recipient/schemas/recipient.schema';
+
+@Module({
+    imports: [
+        MongooseModule.forFeature([
+            { name: SmsMessage.name, schema: SmsMessageSchema },
+            { name: MessageTarget.name, schema: MessageTargetSchema },
+            { name: Recipient.name, schema: RecipientSchema },
+        ]),
+        CaslModule,
+        RecipientModule,
+        LocationModule,
+        RecipientGroupModule,
+    ],
+    controllers: [SmsMessageController],
+    providers: [SmsMessageService],
+    exports: [SmsMessageService],
+})
+export class SmsMessageModule { }
