@@ -1,0 +1,34 @@
+import { IsBoolean, IsDateString, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
+
+export class CreateRecipientDto {
+    @ApiProperty()
+    @IsNotEmpty()
+    @IsString()
+    phoneNumber: string;
+
+    @ApiProperty({ required: false })
+    @IsOptional()
+    @IsString()
+    locationId?: string;
+
+    @ApiProperty({ required: false, default: 'so' })
+    @IsOptional()
+    @IsString()
+    languageCode?: string;
+
+    @ApiProperty({ required: false, default: true })
+    @IsOptional()
+    @IsBoolean()
+    optInStatus?: boolean;
+
+    @ApiProperty({ required: false, default: true })
+    @IsOptional()
+    @IsBoolean()
+    isActive?: boolean;
+
+    @ApiProperty({ required: false })
+    @IsOptional()
+    @IsDateString()
+    registeredAt?: Date;
+}
