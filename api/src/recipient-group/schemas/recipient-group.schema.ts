@@ -4,7 +4,7 @@ import mongoosePaginate from 'mongoose-paginate-v2';
 
 export type RecipientGroupDocument = RecipientGroup & Document;
 
-@Schema({ timestamps: true, versionKey: false })
+@Schema({ timestamps: true, versionKey: false, collection: 'recipient_groups' })
 export class RecipientGroup {
     @Prop({ required: true, trim: true })
     name: string;

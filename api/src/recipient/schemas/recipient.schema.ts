@@ -12,6 +12,9 @@ export class Recipient {
     @Prop({ type: Types.ObjectId, ref: 'Location' })
     location: Types.ObjectId;
 
+    @Prop({ type: [{ type: Types.ObjectId, ref: 'RecipientGroup' }], default: [] })
+    groupIds: Types.ObjectId[];
+
     @Prop({ required: true, default: 'so', trim: true })
     languageCode: string;
 

@@ -1,0 +1,134 @@
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model, PaginateModel } from 'mongoose';
+import { BaseService } from '../common/services/base.service';
+import { SmsMessage, SmsMessageDocument } from './schemas/sms-message.schema';
+import { MessageTarget, MessageTargetDocument } from './schemas/message-target.schema';
+import { Recipient, RecipientDocument } from '../recipient/schemas/recipient.schema';
+import { RecipientService } from '../recipient/recipient.service';
+import { LocationService } from '../location/location.service';
+import { RecipientGroupService } from '../recipient-group/recipient-group.service';
+
+@Injectable()
+export class SmsMessageService extends BaseService<SmsMessageDocument> {
+    constructor(
+        @InjectModel(SmsMessage.name)
+        private smsMessageModel: Model<SmsMessageDocument> & PaginateModel<SmsMessageDocument>,
+        @InjectModel(MessageTarget.name)
+        private messageTargetModel: Model<MessageTargetDocument> & PaginateModel<MessageTargetDocument>,
+        @InjectModel(Recipient.name)
+        private recipientModel: Model<RecipientDocument> & PaginateModel<RecipientDocument>,
+        private readonly recipientService: RecipientService,
+        private readonly locationService: LocationService,
+        private readonly recipientGroupService: RecipientGroupService,
+    ) {
+        super(smsMessageModel, SmsMessage.name);
+    }
+
+    override async create(createDto: any, user: any): Promise<SmsMessageDocument> {
+        if (!createDto.scheduledAt) {
+            createDto.scheduledAt = new Date(Date.now() + 60000); // 60 seconds from now
+        }
+        return super.create(createDto, user);
+    }
+
+    // Target Management
+    async addTarget(createTargetDto: any): Promise<MessageTargetDocument> {
+        const { locations, groups, recipients } = createTargetDto;
+        if (
+            (!locations || locations.length === 0) &&
+            (!groups || groups.length === 0) &&
+            (!recipients || recipients.length === 0)
+        ) {
+            throw new BadRequestException('At least one targeting criteria (locations, groups, or recipients) must be provided.');
+        }
+
+        // Validate existence of all IDs
+        if (locations && locations.length > 0) {
+            for (const id of locations) {
+                const exists = await this.locationService.exists({ _id: id });
+                if (!exists) throw new BadRequestException(`Location with ID ${id} not found`);
+            }
+        }
+
+        if (groups && groups.length > 0) {
+            for (const id of groups) {
+                const exists = await this.recipientGroupService.exists({ _id: id });
+                if (!exists) throw new BadRequestException(`RecipientGroup with ID ${id} not found`);
+            }
+        }
+
+        if (recipients && recipients.length > 0) {
+            for (const id of recipients) {
+                const exists = await this.recipientService.exists({ _id: id });
+                if (!exists) throw new BadRequestException(`Recipient with ID ${id} not found`);
+            }
+        }
+
+        const message = await this.findOne(createTargetDto.smsMessage);
+        if (!message) {
+            throw new NotFoundException(`SmsMessage with ID ${createTargetDto.smsMessage} not found`);
+        }
+        return this.messageTargetModel.create(createTargetDto);
+    }
+
+    async getTargets(messageId: string): Promise<MessageTargetDocument[]> {
+        return this.messageTargetModel.find({ smsMessage: messageId }).exec();
+    }
+
+    async removeTarget(targetId: string): Promise<MessageTargetDocument> {
+        const result = await this.messageTargetModel.findByIdAndDelete(targetId).exec();
+        if (!result) {
+            throw new NotFoundException(`MessageTarget with ID ${targetId} not found`);
+        }
+        return result;
+    }
+
+    // Recipient Resolution
+    async resolveRecipients(messageId: string): Promise<string[]> {
+        const targets = await this.getTargets(messageId);
+        if (targets.length === 0) {
+            return [];
+        }
+
+        const orQueries = targets.map(target => {
+            const query: any = {};
+
+            // Filter by locations if provided
+            if (target.locations && target.locations.length > 0) {
+                query.location = { $in: target.locations };
+            }
+
+            // Filter by groups if provided
+            if (target.groups && target.groups.length > 0) {
+                query.groupIds = { $in: target.groups };
+            }
+
+            // Filter by specific recipients if provided
+            if (target.recipients && target.recipients.length > 0) {
+                query._id = { $in: target.recipients };
+            }
+
+            // Status filters
+            if (target.onlyOptedIn) {
+                query.optInStatus = true;
+            }
+            if (target.onlyActive) {
+                query.isActive = true;
+            }
+
+            return query;
+        });
+
+        // If all targets were empty (targeting everyone), we might need a blank match or safety check
+        // For now, if at least one target exists, we query. 
+        // If a target has no criteria, it matches all recipients subject to opt-in/active rules.
+
+        return this.recipientModel.find({ $or: orQueries }).distinct('phoneNumber').exec();
+    }
+
+    async getRecipientCount(messageId: string): Promise<number> {
+        const phoneNumbers = await this.resolveRecipients(messageId);
+        return phoneNumbers.length;
+    }
+}
