@@ -344,3 +344,36 @@ function generateAuthHeader(credentials: HormuudCredentials): string {
   const authString = `${credentials.username}:${credentials.password}`;
   return Buffer.from(authString).toString('base64');
 }
+
+export interface HormuudInboundMessage {
+  Sender: string;
+  MessageText: string;
+  ShortCode: string;
+  TimeSent: string;
+  MessageId?: string;
+}
+
+/**
+ * Handle inbound SMS messages from Hormuud callback
+ * Returns the parsed message data and the required acknowledgment response
+ */
+export function handleHormuudInbound(data: any): {
+  message: HormuudInboundMessage,
+  response: { ResponseCode: string, ResponseMessage: string }
+} {
+  const inboundMessage: HormuudInboundMessage = {
+    Sender: data.Sender,
+    MessageText: data.MessageText,
+    ShortCode: data.ShortCode,
+    TimeSent: data.TimeSent,
+    MessageId: data.MessageId || data.MessageID,
+  };
+
+  return {
+    message: inboundMessage,
+    response: {
+      ResponseCode: '200',
+      ResponseMessage: 'SUCCESS',
+    }
+  };
+}
