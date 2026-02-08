@@ -16,8 +16,16 @@ import {
   isValidPhoneNumber,
   normalizePhoneNumber,
 } from './utils/phone-number.util';
+import {
+  sendHormuudSmsBasic,
+  sendHormuudSmsBearer,
+  sendHormuudBulkSms,
+  getHormuudDeliveryStatus,
+  getHormuudDeliveryStatusGet,
+} from './utils/hormuud-sms.util';
 import { SmsProvider as SmsProviderEnum, PhoneFormat } from './enums';
-import { sendHormuudSms } from './utils/hormuud-sms.util';
+import { SendSmsDto, HormuudApiType } from './dto/send-sms.dto';
+import { SendBulkSmsDto } from './dto/send-bulk-sms.dto';
 
 @Injectable()
 export class SmsService extends BaseService<SmsProviderDocument> {
@@ -97,9 +105,10 @@ export class SmsService extends BaseService<SmsProviderDocument> {
 
   //* send sms to a phone number
   async sendSms(
-    phoneNumber: string,
-    message: string,
-  ): Promise<{ success: boolean; message: string }> {
+    sendSmsDto: SendSmsDto,
+  ): Promise<{ success: boolean; message: string; messageId?: string; refId?: string }> {
+    const { phoneNumber, message, refId, apiType } = sendSmsDto;
+
     // Validate phone number format
     if (!isValidPhoneNumber(phoneNumber)) {
       return {
@@ -162,14 +171,18 @@ export class SmsService extends BaseService<SmsProviderDocument> {
         username: smsProvider.parameters.username,
         password: smsProvider.parameters.password,
       };
-      const result = await sendHormuudSms(formattedPhone, message, credentials);
+
+      const result =
+        apiType === HormuudApiType.BEARER
+          ? await sendHormuudSmsBearer(formattedPhone, message, credentials, refId)
+          : await sendHormuudSmsBasic(formattedPhone, message, credentials, refId);
 
       return {
         success: result.success,
         message: result.message,
-        ...(result.messageId && { messageId: result.messageId }),
-        ...(result.refId && { refId: result.refId }),
-      } as any;
+        messageId: result.messageId,
+        refId: result.refId,
+      };
     }
 
     // For other providers, return not implemented
@@ -177,5 +190,64 @@ export class SmsService extends BaseService<SmsProviderDocument> {
       success: false,
       message: `SMS sending not implemented for ${smsProvider.name} provider`,
     };
+  }
+
+  //* send bulk sms
+  async sendBulkSms(
+    sendBulkSmsDto: SendBulkSmsDto,
+  ): Promise<any> {
+    const { phoneNumbers, message, apiType } = sendBulkSmsDto;
+
+    // For Hormuud bulk sending
+    const smsProvider = await this.smsProviderModel.findOne({
+      slug: SmsProviderEnum.HORMUUD,
+      status: 'active',
+    });
+
+    if (!smsProvider) {
+      throw new NotFoundException('Hormuud SMS provider not found or inactive');
+    }
+
+    const credentials = {
+      username: smsProvider.parameters.username,
+      password: smsProvider.parameters.password,
+    };
+
+    // Prepare payload (matches the Outbound/SendBulkSMS expectation)
+    const messages = phoneNumbers.map((phone) => ({
+      refid: Date.now().toString(),
+      mobile: normalizePhoneNumber(phone, PhoneFormat.NATIONAL),
+      message: message,
+      senderid: 'Hopeline',
+      mType: -1,
+      eType: -1,
+      validity: 0,
+      delivery: 0,
+    }));
+
+    // sendHormuudBulkSms handles splitting etc. internally
+    return await sendHormuudBulkSms(messages, credentials);
+  }
+
+  //* get delivery status
+  async getDeliveryStatus(messageId: string, type: 'post' | 'get' = 'post'): Promise<any> {
+    const smsProvider = await this.smsProviderModel.findOne({
+      slug: SmsProviderEnum.HORMUUD,
+      status: 'active',
+    });
+
+    if (!smsProvider) {
+      throw new NotFoundException('Hormuud SMS provider not found or inactive');
+    }
+
+    const credentials = {
+      username: smsProvider.parameters.username,
+      password: smsProvider.parameters.password,
+    };
+
+    if (type === 'get') {
+      return await getHormuudDeliveryStatusGet(messageId, credentials);
+    }
+    return await getHormuudDeliveryStatus(messageId, credentials);
   }
 }
