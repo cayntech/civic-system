@@ -9,6 +9,31 @@ interface HormuudSmsResponse {
   success: boolean;
   message: string;
   refId?: string;
+  messageId?: string;
+  data?: any;
+}
+
+interface HormuudApiSuccessData {
+  MessageID: string;
+  Description: string;
+  DeliveryCallBack: string | null;
+  Details: {
+    TextLength: number;
+    TotalCharacters: number;
+    TotalSMS: number;
+    IsGMS7Bit: boolean;
+    ContainsUnicode: boolean;
+    IsMultipart: boolean;
+    ExtensionSet: any[];
+    UnicodeSet: any[];
+    MessageParts: string[];
+  } | null;
+}
+
+interface HormuudApiResponse {
+  ResponseCode: string; // "200" for success, other for failure
+  ResponseMessage: string;
+  Data: HormuudApiSuccessData;
 }
 
 /**
@@ -22,6 +47,7 @@ export async function sendHormuudSms(
 ): Promise<HormuudSmsResponse> {
   const apiUrl = 'https://smsapi.hormuud.com/api/sms/Send';
   const senderId = 'SOM Revision';
+  const refId = Date.now().toString();
 
   try {
     // Generate authorization header
@@ -29,7 +55,7 @@ export async function sendHormuudSms(
 
     // Prepare request data
     const requestData = {
-      refid: Date.now().toString(),
+      refid: refId,
       mobile: phoneNumber, // Expects already formatted phone number
       message: message,
       senderid: senderId,
@@ -38,7 +64,7 @@ export async function sendHormuudSms(
     };
 
     // Send SMS via Hormuud API
-    const response = await axios.post(apiUrl, requestData, {
+    const response = await axios.post<HormuudApiResponse>(apiUrl, requestData, {
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Basic ${authHeader}`,
@@ -46,28 +72,45 @@ export async function sendHormuudSms(
       timeout: 10000, // 10 seconds timeout
     });
 
-    // Check if SMS was sent successfully
-    if (response.status === 200) {
+    const apiResponse = response.data;
+
+    // Success response: ResponseCode "200"
+    if (apiResponse.ResponseCode === '200') {
       return {
         success: true,
-        message: 'SMS sent successfully',
-        refId: requestData.refid,
+        message: apiResponse.Data?.Description || 'SMS sent successfully',
+        refId: refId,
+        messageId: apiResponse.Data?.MessageID,
+        data: apiResponse.Data,
       };
-    } else {
-      throw new Error(`Unexpected response status: ${response.status}`);
     }
+
+    // Failure response with structured data (e.g., ResponseCode "201")
+    return {
+      success: false,
+      message: apiResponse.Data?.Description || apiResponse.ResponseMessage || 'Failed to send SMS',
+      refId: refId,
+    };
   } catch (error: any) {
     if (axios.isAxiosError(error)) {
-      const errorMessage = error.response?.data?.message || error.message;
+      // Handle the case where the API returns a generic error object like { "Message": "An error has occurred." }
+      const apiError = error.response?.data;
+      const errorMessage = apiError?.Message || apiError?.ResponseMessage || error.message;
+
+      // Also handle the case where the error response follows the structured format but is returned with a non-200 status code
+      const description = apiError?.Data?.Description;
+
       return {
         success: false,
-        message: `Failed to send SMS: ${errorMessage}`,
+        message: description ? `Failed to send SMS: ${description}` : `Failed to send SMS: ${errorMessage}`,
+        refId: refId,
       };
     }
 
     return {
       success: false,
       message: `Failed to send SMS: ${error.message}`,
+      refId: refId,
     };
   }
 }

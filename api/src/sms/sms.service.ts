@@ -167,7 +167,9 @@ export class SmsService extends BaseService<SmsProviderDocument> {
       return {
         success: result.success,
         message: result.message,
-      };
+        ...(result.messageId && { messageId: result.messageId }),
+        ...(result.refId && { refId: result.refId }),
+      } as any;
     }
 
     // For other providers, return not implemented
