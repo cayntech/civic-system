@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document } from 'mongoose';
+import { Document, Types } from 'mongoose';
 import mongoosePaginate from 'mongoose-paginate-v2';
 
 export type RecipientGroupDocument = RecipientGroup & Document;
@@ -12,8 +12,8 @@ export class RecipientGroup {
     @Prop({ trim: true })
     description?: string;
 
-    @Prop({ type: [String], ref: 'Recipient', default: [] })
-    recipientIds: string[];
+    @Prop({ type: [Types.ObjectId], ref: 'Recipient', default: [] })
+    recipients: Types.ObjectId[];
 
     @Prop({ required: true, type: Boolean, default: true })
     isActive: boolean;

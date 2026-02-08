@@ -1,4 +1,4 @@
-import { IsBoolean, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { IsBoolean, IsMongoId, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateRecipientGroupDto {
@@ -14,8 +14,8 @@ export class CreateRecipientGroupDto {
 
     @ApiProperty({ required: false, type: [String] })
     @IsOptional()
-    @IsString({ each: true })
-    recipientIds?: string[];
+    @IsMongoId({ each: true })
+    recipients?: string[];
 
     @ApiProperty({ required: false, default: true })
     @IsOptional()

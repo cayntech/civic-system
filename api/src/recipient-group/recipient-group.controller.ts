@@ -89,7 +89,7 @@ export class RecipientGroupController extends BaseController<RecipientGroupDocum
         @Param('id') id: string,
         @Body() groupRecipientsDto: GroupRecipientsDto,
     ) {
-        return this.recipientGroupService.addRecipients(id, groupRecipientsDto.recipientIds);
+        return this.recipientGroupService.addRecipients(id, groupRecipientsDto.recipients);
     }
 
     @ApiOperation({ summary: 'Remove recipients from a group' })
@@ -99,6 +99,6 @@ export class RecipientGroupController extends BaseController<RecipientGroupDocum
         @Param('id') id: string,
         @Body() groupRecipientsDto: GroupRecipientsDto,
     ) {
-        return this.recipientGroupService.removeRecipients(id, groupRecipientsDto.recipientIds);
+        return this.recipientGroupService.removeRecipients(id, groupRecipientsDto.recipients);
     }
 }

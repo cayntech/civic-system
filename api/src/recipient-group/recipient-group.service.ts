@@ -15,9 +15,9 @@ export class RecipientGroupService extends BaseService<RecipientGroupDocument> {
         super(recipientGroupModel, RecipientGroup.name);
     }
 
-    async addRecipients(groupId: string, recipientIds: string[]): Promise<RecipientGroupDocument> {
+    async addRecipients(groupId: string, recipients: string[]): Promise<RecipientGroupDocument> {
         // Validate all recipients exist
-        for (const recipientId of recipientIds) {
+        for (const recipientId of recipients) {
             const exists = await this.recipientService.exists({ _id: recipientId });
             if (!exists) {
                 throw new BadRequestException(`Recipient with ID ${recipientId} does not exist`);
@@ -26,7 +26,7 @@ export class RecipientGroupService extends BaseService<RecipientGroupDocument> {
 
         const result = await this.recipientGroupModel.findByIdAndUpdate(
             groupId,
-            { $addToSet: { recipientIds: { $each: recipientIds } } },
+            { $addToSet: { recipients: { $each: recipients } } },
             { new: true },
         ).exec();
 
@@ -36,10 +36,10 @@ export class RecipientGroupService extends BaseService<RecipientGroupDocument> {
         return result;
     }
 
-    async removeRecipients(groupId: string, recipientIds: string[]): Promise<RecipientGroupDocument> {
+    async removeRecipients(groupId: string, recipients: string[]): Promise<RecipientGroupDocument> {
         const result = await this.recipientGroupModel.findByIdAndUpdate(
             groupId,
-            { $pull: { recipientIds: { $in: recipientIds } } },
+            { $pull: { recipients: { $in: recipients } } },
             { new: true },
         ).exec();
 
