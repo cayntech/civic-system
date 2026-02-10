@@ -1,5 +1,6 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Logger, Param, Patch, Post, UseGuards } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Public } from '../auth/constants';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CheckPolicies, PoliciesGuard } from '../common/casl/guards/policy.guard';
 import { BaseController } from '../common/controllers/base.controller';
@@ -22,6 +23,8 @@ import { SmsMessageDocument } from './schemas/sms-message.schema';
 @Controller('sms-messages')
 @UseGuards(JwtAuthGuard, PoliciesGuard)
 export class SmsMessageController extends BaseController<SmsMessageDocument> {
+    private readonly logger = new Logger(SmsMessageController.name);
+
     constructor(private readonly smsMessageService: SmsMessageService) {
         super(smsMessageService, 'SmsMessage');
     }
@@ -106,5 +109,24 @@ export class SmsMessageController extends BaseController<SmsMessageDocument> {
     async getRecipientCount(@Param('id') id: string) {
         const count = await this.smsMessageService.getRecipientCount(id);
         return { count };
+    }
+
+    // Inbound SMS Webhook (Public endpoint - no authentication)
+    @Public()
+    @ApiOperation({ summary: 'Webhook for receiving inbound SMS from provider' })
+    @Post('receive')
+    async handleInboundSms(@Body() payload: any) {
+        this.logger.log('Received inbound SMS from provider:');
+        this.logger.log(JSON.stringify(payload, null, 2));
+
+        console.log(payload);
+
+        // For now, just log the data
+        // TODO: Process and store inbound SMS messages
+
+        return {
+            code: 200,
+            message: 'SUCCESS',
+        };
     }
 }
