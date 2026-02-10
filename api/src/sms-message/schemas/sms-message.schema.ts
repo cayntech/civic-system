@@ -32,6 +32,15 @@ export class SmsMessage {
     })
     status: 'pending' | 'sent' | 'failed';
 
+    @Prop({ default: false })
+    isProcessed: boolean;
+
+    @Prop({ default: 0 })
+    recipientCount: number;
+
+    @Prop()
+    failureReason?: string;
+
     @Prop({ default: true })
     isActive: boolean;
 }

@@ -12,14 +12,23 @@ export class SmsDeliveryLog {
     @Prop({ type: Types.ObjectId, ref: 'Recipient', required: true })
     recipient: Types.ObjectId;
 
-    @Prop({ required: true, index: true })
-    gatewayMessage: string;
+    @Prop({ index: true })
+    gatewayMessage?: string;
+
+    @Prop({ index: true })
+    gatewayMessageId?: string;
+
+    @Prop({ index: true })
+    refId?: string;
 
     @Prop({
         enum: ['pending', 'sent', 'delivered', 'failed'],
         default: 'pending',
     })
     deliveryStatus: 'pending' | 'sent' | 'delivered' | 'failed';
+
+    @Prop()
+    sentAt?: Date;
 
     @Prop()
     deliveredAt?: Date;

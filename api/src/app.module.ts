@@ -1,5 +1,6 @@
 /* eslint-disable prettier/prettier */
 import { Module } from '@nestjs/common';
+import { ScheduleModule } from '@nestjs/schedule';
 import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -24,6 +25,7 @@ import { SmsMessageModule } from './sms-message/sms-message.module';
 import { SmsDeliveryLogModule } from './sms-delivery-log/sms-delivery-log.module';
 import { FeedbackResponseModule } from './feedback-response/feedback-response.module';
 import { AutoReplyRuleModule } from './auto-reply-rule/auto-reply-rule.module';
+import { SmsTaskModule } from './sms-task/sms-task.module';
 
 @Module({
   imports: [
@@ -32,6 +34,7 @@ import { AutoReplyRuleModule } from './auto-reply-rule/auto-reply-rule.module';
       isGlobal: true,
       load: [config],
     }),
+    ScheduleModule.forRoot(),
     // Database
     DatabaseModule,
 
@@ -64,6 +67,7 @@ import { AutoReplyRuleModule } from './auto-reply-rule/auto-reply-rule.module';
     SmsDeliveryLogModule,
     FeedbackResponseModule,
     AutoReplyRuleModule,
+    SmsTaskModule,
   ],
   controllers: [AppController],
   providers: [AppService],
