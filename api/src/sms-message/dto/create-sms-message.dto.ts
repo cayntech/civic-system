@@ -18,10 +18,10 @@ export class CreateSmsMessageDto {
     @IsEnum(SmsMessageType)
     messageType: SmsMessageType;
 
-    @ApiProperty({ required: false })
+    @ApiProperty({ required: false, example: '2026-02-10T13:57:28Z' })
     @IsOptional()
-    @IsDateString()
-    scheduledAt?: Date;
+    @IsString()
+    scheduledAt?: string;
 
     @ApiProperty({ required: false, default: true })
     @IsOptional()
