@@ -100,12 +100,7 @@ export class SmsMessageService extends BaseService<SmsMessageDocument> {
     }
 
     // Recipient Resolution
-    async resolveRecipients(messageId: string): Promise<string[]> {
-        const targets = await this.getTargets(messageId);
-        if (targets.length === 0) {
-            return [];
-        }
-
+    private buildRecipientQuery(targets: MessageTargetDocument[]): any {
         // Check if any target has targetAll = true
         const allTarget = targets.find(t => t.targetAll);
         if (allTarget) {
@@ -117,7 +112,7 @@ export class SmsMessageService extends BaseService<SmsMessageDocument> {
             if (allTarget.onlyActive) {
                 query.isActive = true;
             }
-            return this.recipientModel.find(query).distinct('phoneNumber').exec();
+            return query;
         }
 
         // Original OR query logic for specific targets
@@ -150,11 +145,27 @@ export class SmsMessageService extends BaseService<SmsMessageDocument> {
             return query;
         });
 
-        // If all targets were empty (targeting everyone), we might need a blank match or safety check
-        // For now, if at least one target exists, we query. 
-        // If a target has no criteria, it matches all recipients subject to opt-in/active rules.
+        return { $or: orQueries };
+    }
 
-        return this.recipientModel.find({ $or: orQueries }).distinct('phoneNumber').exec();
+    async resolveRecipients(messageId: string): Promise<string[]> {
+        const targets = await this.getTargets(messageId);
+        if (targets.length === 0) {
+            return [];
+        }
+
+        const query = this.buildRecipientQuery(targets);
+        return this.recipientModel.find(query).distinct('phoneNumber').exec();
+    }
+
+    async resolveRecipientsWithIds(messageId: string): Promise<Array<{ _id: any; phoneNumber: string }>> {
+        const targets = await this.getTargets(messageId);
+        if (targets.length === 0) {
+            return [];
+        }
+
+        const query = this.buildRecipientQuery(targets);
+        return this.recipientModel.find(query).select('_id phoneNumber').exec();
     }
 
     async getRecipientCount(messageId: string): Promise<number> {
