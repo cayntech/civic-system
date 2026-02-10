@@ -8,6 +8,10 @@ import { Recipient, RecipientDocument } from '../recipient/schemas/recipient.sch
 import { RecipientService } from '../recipient/recipient.service';
 import { LocationService } from '../location/location.service';
 import { RecipientGroupService } from '../recipient-group/recipient-group.service';
+import { SmsDeliveryLogService } from '../sms-delivery-log/sms-delivery-log.service';
+import { FeedbackResponseService } from '../feedback-response/feedback-response.service';
+import { AutoReplyRuleService } from '../auto-reply-rule/auto-reply-rule.service';
+import { SmsService } from '../sms/sms.service';
 
 @Injectable()
 export class SmsMessageService extends BaseService<SmsMessageDocument> {
@@ -21,6 +25,10 @@ export class SmsMessageService extends BaseService<SmsMessageDocument> {
         private readonly recipientService: RecipientService,
         private readonly locationService: LocationService,
         private readonly recipientGroupService: RecipientGroupService,
+        private readonly smsDeliveryLogService: SmsDeliveryLogService,
+        private readonly feedbackResponseService: FeedbackResponseService,
+        private readonly autoReplyRuleService: AutoReplyRuleService,
+        private readonly smsService: SmsService,
     ) {
         super(smsMessageModel, SmsMessage.name);
     }
@@ -34,7 +42,26 @@ export class SmsMessageService extends BaseService<SmsMessageDocument> {
 
     // Target Management
     async addTarget(createTargetDto: any): Promise<MessageTargetDocument> {
-        const { locations, groups, recipients } = createTargetDto;
+        const { locations, groups, recipients, targetAll } = createTargetDto;
+
+        // Validate message exists
+        const message = await this.findOne(createTargetDto.smsMessage);
+        if (!message) {
+            throw new NotFoundException(`SmsMessage with ID ${createTargetDto.smsMessage} not found`);
+        }
+
+        // If targeting all, delete existing targets
+        if (targetAll) {
+            await this.messageTargetModel.deleteMany({ smsMessage: createTargetDto.smsMessage });
+            return this.messageTargetModel.create({
+                smsMessage: createTargetDto.smsMessage,
+                targetAll: true,
+                onlyOptedIn: createTargetDto.onlyOptedIn ?? true,
+                onlyActive: createTargetDto.onlyActive ?? true,
+            });
+        }
+
+        // Original validation for specific targeting
         if (
             (!locations || locations.length === 0) &&
             (!groups || groups.length === 0) &&
@@ -65,10 +92,6 @@ export class SmsMessageService extends BaseService<SmsMessageDocument> {
             }
         }
 
-        const message = await this.findOne(createTargetDto.smsMessage);
-        if (!message) {
-            throw new NotFoundException(`SmsMessage with ID ${createTargetDto.smsMessage} not found`);
-        }
         return this.messageTargetModel.create(createTargetDto);
     }
 
@@ -85,12 +108,22 @@ export class SmsMessageService extends BaseService<SmsMessageDocument> {
     }
 
     // Recipient Resolution
-    async resolveRecipients(messageId: string): Promise<string[]> {
-        const targets = await this.getTargets(messageId);
-        if (targets.length === 0) {
-            return [];
+    private buildRecipientQuery(targets: MessageTargetDocument[]): any {
+        // Check if any target has targetAll = true
+        const allTarget = targets.find(t => t.targetAll);
+        if (allTarget) {
+            // Build query for all recipients with opt-in/active filters
+            const query: any = {};
+            if (allTarget.onlyOptedIn) {
+                query.optInStatus = true;
+            }
+            if (allTarget.onlyActive) {
+                query.isActive = true;
+            }
+            return query;
         }
 
+        // Original OR query logic for specific targets
         const orQueries = targets.map(target => {
             const query: any = {};
 
@@ -120,15 +153,97 @@ export class SmsMessageService extends BaseService<SmsMessageDocument> {
             return query;
         });
 
-        // If all targets were empty (targeting everyone), we might need a blank match or safety check
-        // For now, if at least one target exists, we query. 
-        // If a target has no criteria, it matches all recipients subject to opt-in/active rules.
+        return { $or: orQueries };
+    }
 
-        return this.recipientModel.find({ $or: orQueries }).distinct('phoneNumber').exec();
+    async resolveRecipients(messageId: string): Promise<string[]> {
+        const targets = await this.getTargets(messageId);
+        if (targets.length === 0) {
+            return [];
+        }
+
+        const query = this.buildRecipientQuery(targets);
+        return this.recipientModel.find(query).distinct('phoneNumber').exec();
+    }
+
+    async resolveRecipientsWithIds(messageId: string): Promise<Array<{ _id: any; phoneNumber: string }>> {
+        const targets = await this.getTargets(messageId);
+        if (targets.length === 0) {
+            return [];
+        }
+
+        const query = this.buildRecipientQuery(targets);
+        return this.recipientModel.find(query).select('_id phoneNumber').exec();
     }
 
     async getRecipientCount(messageId: string): Promise<number> {
         const phoneNumbers = await this.resolveRecipients(messageId);
         return phoneNumbers.length;
+    }
+
+    // Inbound Processing
+    async processInboundSms(payload: any): Promise<any> {
+        const { Sender, MessageText, gatewayMessageId, TimeSent } = payload;
+
+        // 1. Get recipient by phone number
+        let recipient = await this.recipientService.findByPhoneNumber(Sender);
+
+        // 2. Get delivery log by gatewayMessageId
+        const deliveryLog = gatewayMessageId
+            ? await this.smsDeliveryLogService.findByGatewayMessageId(gatewayMessageId)
+            : null;
+
+        let smsMessageId: any = deliveryLog?.smsMessage;
+        let campaignId: any = null;
+
+        // 3. Get campaign from SmsMessage if found
+        if (smsMessageId) {
+            const smsMessage = await this.smsMessageModel.findById(smsMessageId).exec();
+            if (smsMessage) {
+                campaignId = smsMessage.campaign;
+            }
+        }
+
+        // If no recipient found by phone, use the one from delivery log if possible
+        if (!recipient && deliveryLog?.recipient) {
+            recipient = await this.recipientService.findOne(deliveryLog.recipient.toString());
+        }
+
+        if (!recipient) {
+            throw new BadRequestException(`Recipient with phone number ${Sender} not found`);
+        }
+
+        // 4. Determine campaign (fallback to a default if necessary, but here we require it or log error)
+        if (!campaignId) {
+            throw new BadRequestException('Could not determine campaign for this inbound message');
+        }
+
+        // 5. Store feedback response
+        await this.feedbackResponseService.logResponse({
+            recipient: recipient._id as any,
+            campaign: campaignId as any,
+            smsMessage: smsMessageId as any,
+            responseText: MessageText,
+            responseType: 'text', // Default to text
+            receivedAt: TimeSent ? new Date(TimeSent) : new Date(),
+        });
+
+        // 6. Check for auto-reply rules
+        if (smsMessageId) {
+            const replyMessage = await this.autoReplyRuleService.findReplyForMessage(
+                smsMessageId.toString(),
+                MessageText
+            );
+
+            if (replyMessage) {
+                // Send the auto-reply
+                await this.smsService.sendSms({
+                    phoneNumber: Sender,
+                    message: replyMessage,
+                });
+            }
+        }
+
+        return { success: true };
     }
 }

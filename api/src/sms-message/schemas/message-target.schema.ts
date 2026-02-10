@@ -23,6 +23,9 @@ export class MessageTarget {
 
     @Prop({ default: true })
     onlyActive: boolean;
+
+    @Prop({ default: false })
+    targetAll: boolean;
 }
 
 export const MessageTargetSchema = SchemaFactory.createForClass(MessageTarget);

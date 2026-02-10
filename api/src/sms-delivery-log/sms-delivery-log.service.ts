@@ -17,4 +17,8 @@ export class SmsDeliveryLogService extends BaseService<SmsDeliveryLogDocument> {
     async logDelivery(data: Partial<SmsDeliveryLog>): Promise<SmsDeliveryLogDocument> {
         return this.smsDeliveryLogModel.create(data);
     }
+
+    async findByGatewayMessageId(gatewayMessageId: string): Promise<SmsDeliveryLogDocument | null> {
+        return this.smsDeliveryLogModel.findOne({ gatewayMessageId }).exec();
+    }
 }
