@@ -31,4 +31,9 @@ export class CreateMessageTargetDto {
     @IsOptional()
     @IsBoolean()
     onlyActive?: boolean;
+
+    @ApiProperty({ required: false, default: false, description: 'Target all recipients (deletes all other targets)' })
+    @IsOptional()
+    @IsBoolean()
+    targetAll?: boolean;
 }

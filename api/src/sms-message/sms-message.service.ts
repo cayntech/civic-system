@@ -34,7 +34,26 @@ export class SmsMessageService extends BaseService<SmsMessageDocument> {
 
     // Target Management
     async addTarget(createTargetDto: any): Promise<MessageTargetDocument> {
-        const { locations, groups, recipients } = createTargetDto;
+        const { locations, groups, recipients, targetAll } = createTargetDto;
+
+        // Validate message exists
+        const message = await this.findOne(createTargetDto.smsMessage);
+        if (!message) {
+            throw new NotFoundException(`SmsMessage with ID ${createTargetDto.smsMessage} not found`);
+        }
+
+        // If targeting all, delete existing targets
+        if (targetAll) {
+            await this.messageTargetModel.deleteMany({ smsMessage: createTargetDto.smsMessage });
+            return this.messageTargetModel.create({
+                smsMessage: createTargetDto.smsMessage,
+                targetAll: true,
+                onlyOptedIn: createTargetDto.onlyOptedIn ?? true,
+                onlyActive: createTargetDto.onlyActive ?? true,
+            });
+        }
+
+        // Original validation for specific targeting
         if (
             (!locations || locations.length === 0) &&
             (!groups || groups.length === 0) &&
@@ -65,10 +84,6 @@ export class SmsMessageService extends BaseService<SmsMessageDocument> {
             }
         }
 
-        const message = await this.findOne(createTargetDto.smsMessage);
-        if (!message) {
-            throw new NotFoundException(`SmsMessage with ID ${createTargetDto.smsMessage} not found`);
-        }
         return this.messageTargetModel.create(createTargetDto);
     }
 
@@ -91,6 +106,21 @@ export class SmsMessageService extends BaseService<SmsMessageDocument> {
             return [];
         }
 
+        // Check if any target has targetAll = true
+        const allTarget = targets.find(t => t.targetAll);
+        if (allTarget) {
+            // Build query for all recipients with opt-in/active filters
+            const query: any = {};
+            if (allTarget.onlyOptedIn) {
+                query.optInStatus = true;
+            }
+            if (allTarget.onlyActive) {
+                query.isActive = true;
+            }
+            return this.recipientModel.find(query).distinct('phoneNumber').exec();
+        }
+
+        // Original OR query logic for specific targets
         const orQueries = targets.map(target => {
             const query: any = {};
 
