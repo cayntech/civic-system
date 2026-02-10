@@ -77,8 +77,6 @@ export async function getHormuudAccessToken(credentials: HormuudCredentials): Pr
       expiresAt: now + (expires_in || 86400) * 1000,
     };
 
-    console.log('Hormuud Token Generated:', access_token);
-
     return access_token;
   } catch (error: any) {
     const apiError = error.response?.data;
