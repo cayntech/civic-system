@@ -10,6 +10,8 @@ import { LocationService } from '../location/location.service';
 import { RecipientGroupService } from '../recipient-group/recipient-group.service';
 import { SmsDeliveryLogService } from '../sms-delivery-log/sms-delivery-log.service';
 import { FeedbackResponseService } from '../feedback-response/feedback-response.service';
+import { AutoReplyRuleService } from '../auto-reply-rule/auto-reply-rule.service';
+import { SmsService } from '../sms/sms.service';
 
 @Injectable()
 export class SmsMessageService extends BaseService<SmsMessageDocument> {
@@ -25,6 +27,8 @@ export class SmsMessageService extends BaseService<SmsMessageDocument> {
         private readonly recipientGroupService: RecipientGroupService,
         private readonly smsDeliveryLogService: SmsDeliveryLogService,
         private readonly feedbackResponseService: FeedbackResponseService,
+        private readonly autoReplyRuleService: AutoReplyRuleService,
+        private readonly smsService: SmsService,
     ) {
         super(smsMessageModel, SmsMessage.name);
     }
@@ -223,6 +227,22 @@ export class SmsMessageService extends BaseService<SmsMessageDocument> {
             responseType: 'text', // Default to text
             receivedAt: TimeSent ? new Date(TimeSent) : new Date(),
         });
+
+        // 6. Check for auto-reply rules
+        if (smsMessageId) {
+            const replyMessage = await this.autoReplyRuleService.findReplyForMessage(
+                smsMessageId.toString(),
+                MessageText
+            );
+
+            if (replyMessage) {
+                // Send the auto-reply
+                await this.smsService.sendSms({
+                    phoneNumber: Sender,
+                    message: replyMessage,
+                });
+            }
+        }
 
         return { success: true };
     }
