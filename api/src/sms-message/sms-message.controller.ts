@@ -119,14 +119,18 @@ export class SmsMessageController extends BaseController<SmsMessageDocument> {
         this.logger.log('Received inbound SMS from provider:');
         this.logger.log(JSON.stringify(payload, null, 2));
 
-        console.log(payload);
-
-        // For now, just log the data
-        // TODO: Process and store inbound SMS messages
-
-        return {
-            code: 200,
-            message: 'SUCCESS',
-        };
+        try {
+            await this.smsMessageService.processInboundSms(payload);
+            return {
+                code: 200,
+                message: 'SUCCESS',
+            };
+        } catch (error) {
+            this.logger.error(`Error processing inbound SMS: ${error.message}`);
+            return {
+                code: 200, // Return 200 to acknowledge even if processing failed internally, or as per provider requirement
+                message: 'SUCCESS', // Usually providers just want a 200 OK
+            };
+        }
     }
 }

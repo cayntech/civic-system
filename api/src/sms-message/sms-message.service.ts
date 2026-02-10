@@ -8,6 +8,8 @@ import { Recipient, RecipientDocument } from '../recipient/schemas/recipient.sch
 import { RecipientService } from '../recipient/recipient.service';
 import { LocationService } from '../location/location.service';
 import { RecipientGroupService } from '../recipient-group/recipient-group.service';
+import { SmsDeliveryLogService } from '../sms-delivery-log/sms-delivery-log.service';
+import { FeedbackResponseService } from '../feedback-response/feedback-response.service';
 
 @Injectable()
 export class SmsMessageService extends BaseService<SmsMessageDocument> {
@@ -21,6 +23,8 @@ export class SmsMessageService extends BaseService<SmsMessageDocument> {
         private readonly recipientService: RecipientService,
         private readonly locationService: LocationService,
         private readonly recipientGroupService: RecipientGroupService,
+        private readonly smsDeliveryLogService: SmsDeliveryLogService,
+        private readonly feedbackResponseService: FeedbackResponseService,
     ) {
         super(smsMessageModel, SmsMessage.name);
     }
@@ -171,5 +175,58 @@ export class SmsMessageService extends BaseService<SmsMessageDocument> {
     async getRecipientCount(messageId: string): Promise<number> {
         const phoneNumbers = await this.resolveRecipients(messageId);
         return phoneNumbers.length;
+    }
+
+    // Inbound Processing
+    async processInboundSms(payload: any): Promise<any> {
+        const { Sender, MessageText, gatewayMessageId, TimeSent } = payload;
+
+        // 1. Get recipient by phone number
+        let recipient = await this.recipientService.findByPhoneNumber(Sender);
+
+        // 2. Get delivery log by gatewayMessageId
+        const deliveryLog = gatewayMessageId
+            ? await this.smsDeliveryLogService.findByGatewayMessageId(gatewayMessageId)
+            : null;
+
+        let smsMessageId: any = deliveryLog?.smsMessage;
+        let campaignId: any = null;
+
+        // 3. Get campaign from SmsMessage if found
+        if (smsMessageId) {
+            const smsMessage = await this.smsMessageModel.findById(smsMessageId).exec();
+            if (smsMessage) {
+                campaignId = smsMessage.campaign;
+            }
+        }
+
+        // If no recipient found by phone, use the one from delivery log if possible
+        if (!recipient && deliveryLog?.recipient) {
+            recipient = await this.recipientService.findOne(deliveryLog.recipient.toString());
+        }
+
+        if (!recipient) {
+            throw new BadRequestException(`Recipient with phone number ${Sender} not found`);
+        }
+
+        // 4. Determine campaign (fallback to a default if necessary, but here we require it or log error)
+        if (!campaignId) {
+            // Find latest campaign for this recipient as a fallback? 
+            // For now, let's assume we need to link it to a campaign.
+            // If the user replies to a message, we have the campaign.
+            throw new BadRequestException('Could not determine campaign for this inbound message');
+        }
+
+        // 5. Store feedback response
+        await this.feedbackResponseService.logResponse({
+            recipient: recipient._id as any,
+            campaign: campaignId as any,
+            smsMessage: smsMessageId as any,
+            responseText: MessageText,
+            responseType: 'text', // Default to text
+            receivedAt: TimeSent ? new Date(TimeSent) : new Date(),
+        });
+
+        return { success: true };
     }
 }

@@ -48,4 +48,9 @@ export class RecipientService extends BaseService<RecipientDocument> {
         const recipient = await this.findOne(id);
         return this.update(id, { isActive: !recipient.isActive } as any);
     }
+
+    async findByPhoneNumber(phoneNumber: string): Promise<RecipientDocument | null> {
+        const normalizedPhone = normalizePhoneNumber(phoneNumber, PhoneFormat.E164);
+        return this.recipientModel.findOne({ phoneNumber: normalizedPhone || phoneNumber }).exec();
+    }
 }
