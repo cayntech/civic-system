@@ -211,9 +211,6 @@ export class SmsMessageService extends BaseService<SmsMessageDocument> {
 
         // 4. Determine campaign (fallback to a default if necessary, but here we require it or log error)
         if (!campaignId) {
-            // Find latest campaign for this recipient as a fallback? 
-            // For now, let's assume we need to link it to a campaign.
-            // If the user replies to a message, we have the campaign.
             throw new BadRequestException('Could not determine campaign for this inbound message');
         }
 
