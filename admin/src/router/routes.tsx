@@ -30,6 +30,7 @@ import SettingsRoles from '../pages/settings/roles';
 import SettingsSmsProviders from '../pages/settings/sms_providers';
 import Dashboard from '../pages/Index';
 import MailSettings from '../pages/settings/mail';
+import Recipients from '@/pages/recipients';
 
 
 // Define route types
@@ -112,7 +113,12 @@ export const protectedRoutes: RouteConfig[] = [
         layout: 'default',
         isPublic: false,
     },
-
+    {
+        path: '/recipients',
+        element: <Recipients />,
+        layout: 'default',
+        isPublic: false,
+    },
 
     // Profile
     {

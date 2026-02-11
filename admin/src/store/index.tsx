@@ -30,6 +30,7 @@ import { globalSearchApi } from './api/globalSearchApi';
 import { reportApi } from './api/reportApi';
 import { locationApi } from './api/locationApi';
 import { campaignApi } from './api/campaignApi';
+import { recipientApi } from './api/recipientApi';
 
 const rootReducer = combineReducers({
     themeConfig: themeConfigSlice,
@@ -62,6 +63,7 @@ const rootReducer = combineReducers({
     [reportApi.reducerPath]: reportApi.reducer,
     [locationApi.reducerPath]: locationApi.reducer,
     [campaignApi.reducerPath]: campaignApi.reducer,
+    [recipientApi.reducerPath]: recipientApi.reducer,
 });
 
 export const store = configureStore({
@@ -107,7 +109,8 @@ export const store = configureStore({
             globalSearchApi.middleware,
             reportApi.middleware,
             locationApi.middleware,
-            campaignApi.middleware
+            campaignApi.middleware,
+            recipientApi.middleware,
         ),
     devTools: process.env.NODE_ENV !== 'production',
 });

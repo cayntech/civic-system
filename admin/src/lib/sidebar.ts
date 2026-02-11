@@ -47,6 +47,13 @@ export const sidebarMenu: MenuItem[] = [
         resource: 'Campaign',
         action: ['read', 'create', 'update', 'delete'],
     },
+    {
+        title: 'recipients',
+        icon: Users,
+        path: '/recipients',
+        resource: 'Recipient',
+        action: ['read', 'create', 'update', 'delete'],
+    },
 
 
 

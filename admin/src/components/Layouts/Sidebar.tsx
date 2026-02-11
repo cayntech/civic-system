@@ -138,9 +138,8 @@ const Sidebar = () => {
                                             <>
                                                 <button
                                                     type="button"
-                                                    className={`${
-                                                        isChildExactlyActive || hasExactActiveSubChild ? 'open' : ''
-                                                    } w-full before:bg-gray-300 before:w-[5px] before:h-[5px] before:rounded ltr:before:mr-2 rtl:before:ml-2 dark:text-[#888ea8] hover:bg-gray-100 dark:hover:bg-gray-900`}
+                                                    className={`${isChildExactlyActive || hasExactActiveSubChild ? 'open' : ''
+                                                        } w-full before:bg-gray-300 before:w-[5px] before:h-[5px] before:rounded ltr:before:mr-2 rtl:before:ml-2 dark:text-[#888ea8] hover:bg-gray-100 dark:hover:bg-gray-900`}
                                                     onClick={() => setErrorSubMenu(!errorSubMenu)}
                                                 >
                                                     {t(child.title)}
@@ -198,8 +197,8 @@ const Sidebar = () => {
                 <div className="bg-white dark:bg-black h-full">
                     <div className="flex justify-between items-center px-4 py-3">
                         <NavLink to={homePage} className="main-logo flex items-center shrink-0">
-                            <img className="w-8 ml-[5px] flex-none" src="/assets/images/logo.svg" alt="logo" />
-                            <span className="text-2xl ltr:ml-1.5 rtl:mr-1.5 font-semibold align-middle lg:inline dark:text-white-light">{t('Somrevision')}</span>
+                            {/* <img className="w-8 ml-[5px] flex-none" src="/assets/images/logo-01.jpg" alt="logo" /> */}
+                            <span className="text-2xl ltr:ml-1.5 rtl:mr-1.5 font-semibold align-middle lg:inline dark:text-white-light">{t('Hopeline')}</span>
                         </NavLink>
 
                         <button

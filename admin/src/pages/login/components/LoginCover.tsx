@@ -47,9 +47,9 @@ const LoginCover: React.FC<LoginCoverProps> = ({ children }) => {
                                         <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                                     </svg>
                                 </div>
-                                <div>
-                                    <h1 className="text-4xl font-bold text-slate-800 dark:text-white">SOM</h1>
-                                    <p className="text-2xl font-semibold text-green-500">REVISION</p>
+                                <div className="flex flex-col items-start">
+                                    <h1 className="text-4xl font-bold text-slate-800 dark:text-white">Hopeline</h1>
+                                    <p className="text-2xl font-semibold text-green-500">Foundation</p>
                                 </div>
                             </div>
                             <p className="text-lg text-slate-600 dark:text-slate-300 max-w-md leading-relaxed">
@@ -74,12 +74,12 @@ const LoginCover: React.FC<LoginCoverProps> = ({ children }) => {
                     <div className="text-sm text-slate-500 dark:text-slate-400">
                         Powered by{' '}
                         <a
-                            href="#"
+                            href="https://cayntech.so"
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-green-600 hover:text-green-700 dark:text-green-400 dark:hover:text-green-300 font-semibold transition-all duration-200 hover:underline decoration-2 underline-offset-2"
                         >
-                            Your Company Name
+                            Cayn Tech
                         </a>
                     </div>
                 </div>

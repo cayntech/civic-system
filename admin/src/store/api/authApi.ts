@@ -18,7 +18,7 @@ export const authApi = createApi({
     endpoints: (builder) => ({
         login: builder.mutation<IAuthResponse, ILoginCredentials>({
             query: (credentials) => ({
-                url: '/auth/login/admin',
+                url: '/auth/login',
                 method: 'POST',
                 body: credentials,
             }),

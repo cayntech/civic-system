@@ -132,6 +132,7 @@
     "content_management": "Content Management",
     "locations": "Locations",
     "campaigns": "Campaigns",
+    "recipients": "Recipients",
     "categories": "Categories",
     "books": "Books",
     "national_examinations": "National Examinations",
@@ -166,7 +167,7 @@
     "trash_items": "Trash Items",
     "all": "All",
     "footer": {
-        "copyright": "Your Company Name. All rights reserved.",
+        "copyright": "Hopeline Foundation. All rights reserved.",
         "developed_by": "Developed by"
     },
     "language": {
