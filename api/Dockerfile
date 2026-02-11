@@ -1,48 +1,32 @@
-# Stage 1: Build
-FROM node:22-alpine AS builder
+FROM node:20-alpine AS build
 
 WORKDIR /app
 
-# Install pnpm
+COPY package*.json ./
+# If using pnpm, copy pnpm-lock.yaml too
+COPY pnpm-lock.yaml* ./
+
 RUN npm install -g pnpm
+RUN pnpm install
 
-# Copy only dependency files first (for caching)
-COPY package.json pnpm-lock.yaml ./
-
-# Install dependencies
-RUN pnpm install --frozen-lockfile
-
-# Copy application source
 COPY . .
 
-# Accept build-time environment variables (if needed)
-ARG BUILD_DATE
-ARG NODE_ENV=production
-ENV NODE_ENV=$NODE_ENV
+RUN pnpm run build
 
-# Build the application
-RUN pnpm build
-
-# Stage 2: Production
-FROM node:22-alpine AS production
+# Production stage
+FROM node:20-alpine
 
 WORKDIR /app
 
-# Install pnpm
 RUN npm install -g pnpm
 
-# Copy built app from builder stage
-COPY --from=builder /app/package.json ./
-COPY --from=builder /app/pnpm-lock.yaml ./
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/scripts ./scripts
+COPY package*.json ./
+COPY pnpm-lock.yaml* ./
 
-# Make startup script executable
-RUN chmod +x /app/scripts/start.sh
+RUN pnpm install --prod
 
-# Expose port
-EXPOSE 3000
+COPY --from=build /app/dist ./dist
 
-# Start the app with seeding
-CMD ["/app/scripts/start.sh"]
+EXPOSE 9000
+
+CMD ["node", "dist/main"]
