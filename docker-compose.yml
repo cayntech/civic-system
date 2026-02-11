@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    # ports:
+    #   - "9000:9000"
+    env_file:
+      - ./api/.env
+    restart: always
+  # admin:
+  #   build:
+  #     context: ./admin
+  #     dockerfile: Dockerfile
+  #   ports:
+  #     - "80:80"
+  #   depends_on:
+  #     - api
+  #   restart: always
+
+networks:
+  default:
+    name: civic-sms-network
