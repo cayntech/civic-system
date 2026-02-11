@@ -132,11 +132,6 @@ export class SmsMessageService extends BaseService<SmsMessageDocument> {
                 query.location = { $in: target.locations };
             }
 
-            // Filter by groups if provided
-            if (target.groups && target.groups.length > 0) {
-                query.groupIds = { $in: target.groups };
-            }
-
             // Filter by specific recipients if provided
             if (target.recipients && target.recipients.length > 0) {
                 query._id = { $in: target.recipients };
