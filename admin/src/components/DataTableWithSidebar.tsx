@@ -35,6 +35,7 @@ interface DataTableWithSidebarProps<T> {
     sidebarContent: React.ReactNode;
     onRowClick?: (row: T) => void;
     getRecordId?: (record: T) => number;
+    idAccessor?: string;
 }
 
 const DataTableWithSidebar = <T,>({
@@ -59,6 +60,7 @@ const DataTableWithSidebar = <T,>({
     sidebarContent,
     onRowClick,
     getRecordId,
+    idAccessor = 'id',
 }: DataTableWithSidebarProps<T>) => {
     return (
         <div className="flex transition-all duration-300 ease-in-out">
@@ -81,7 +83,9 @@ const DataTableWithSidebar = <T,>({
                     buttons={buttons}
                     onRowClick={onRowClick}
                     getRecordId={getRecordId}
+                    idAccessor={idAccessor}
                 />
+
             </div>
 
             <DetailSidebar isVisible={showSidebar} title={sidebarTitle} onClose={onCloseSidebar} className={className}>

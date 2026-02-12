@@ -15,7 +15,7 @@ const campaignSchema = z.object({
     description: z.string().optional(),
     startDate: z.string().min(1, 'Start date is required'),
     endDate: z.string().min(1, 'End date is required'),
-    targetAudienceSize: z.coerce.number().min(0, 'Size must be positive'),
+    targetAudienceSize: z.coerce.number().int('Size must be an integer').min(1, 'Size must be at least 1'),
     status: z.enum(['active', 'inactive', 'paused', 'completed']),
 });
 
@@ -64,11 +64,17 @@ const CampaignForm: React.FC<CampaignFormProps> = ({ campaignToEdit, onClose }) 
 
     const onSubmit = async (data: CampaignFormData) => {
         try {
+            const payload = {
+                ...data,
+                startDate: new Date(data.startDate).toISOString(),
+                endDate: new Date(data.endDate).toISOString(),
+            };
+
             if (isEditMode && campaignToEdit) {
-                await updateCampaign({ id: campaignToEdit._id, data }).unwrap();
+                await updateCampaign({ id: campaignToEdit._id, data: payload }).unwrap();
                 toast.success('Campaign updated successfully');
             } else {
-                await createCampaign(data).unwrap();
+                await createCampaign(payload).unwrap();
                 toast.success('Campaign created successfully');
             }
             onClose();
@@ -162,8 +168,9 @@ const CampaignForm: React.FC<CampaignFormProps> = ({ campaignToEdit, onClose }) 
                             error={errors.targetAudienceSize?.message}
                             disabled={isSubmitting}
                             {...field}
-                            value={field.value !== undefined ? String(field.value) : ''}
-                            onChange={(e: any) => field.onChange(Number(e.target.value))}
+                            value={field.value !== undefined && field.value !== null ? String(field.value) : ''}
+                            onChange={(val) => field.onChange(val)}
+                            min="1"
                         />
                     )}
                 />

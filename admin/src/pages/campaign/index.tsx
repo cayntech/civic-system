@@ -175,6 +175,7 @@ const CampaignList = () => {
                 sidebarTitle="Campaign Details"
                 onCloseSidebar={closeSidebar}
                 sidebarContent={<CampaignDetail campaignId={selectedCampaignId} />}
+                idAccessor="_id"
             />
 
             <CampaignModal isOpen={isOpen} setIsOpen={setIsOpen} campaignToEdit={campaignToEdit} />

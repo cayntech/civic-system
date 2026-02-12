@@ -50,6 +50,7 @@ export interface CustomDataTableProps<T> {
     bulkActions?: BulkAction[];
     getRecordId?: (record: T) => number;
     onRowClick?: (row: T) => void;
+    idAccessor?: string;
 }
 
 function CustomDataTable<T>({
@@ -72,6 +73,7 @@ function CustomDataTable<T>({
     bulkActions = [],
     getRecordId = (record) => (record as any).id,
     onRowClick,
+    idAccessor = 'id',
 }: CustomDataTableProps<T>) {
     const [searchParams, setSearchParams] = useSearchParams();
     const [columns, setColumns] = useState<ColumnConfig<T>[]>(initialColumns);
@@ -254,8 +256,8 @@ function CustomDataTable<T>({
                                                                 action.color === 'red'
                                                                     ? 'var(--mantine-color-red-6)'
                                                                     : action.color === 'blue'
-                                                                    ? 'var(--mantine-color-blue-6)'
-                                                                    : 'var(--mantine-color-gray-6)',
+                                                                        ? 'var(--mantine-color-blue-6)'
+                                                                        : 'var(--mantine-color-gray-6)',
                                                         },
                                                         inner: {
                                                             display: 'flex',
@@ -312,7 +314,7 @@ function CustomDataTable<T>({
                             />
                         }
                         fetching={isLoading}
-                        idAccessor="id"
+                        idAccessor={idAccessor}
                         onRowClick={onRowClick}
                     />
                 </div>
