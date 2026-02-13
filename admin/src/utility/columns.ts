@@ -183,7 +183,10 @@ export function createColumn<T>(config: ColumnConfig<T>): DataTableColumn<T> {
                                 key: index,
                                 type: 'button',
                                 className: `btn btn-sm ${buttonVariant} p-1.5 rounded-md hover:shadow-sm ${action.className || ''}`,
-                                onClick: () => action.onClick(record),
+                                onClick: (e: React.MouseEvent) => {
+                                    e.stopPropagation();
+                                    action.onClick(record);
+                                },
                                 title: action.label || action.type,
                             },
                             icon
