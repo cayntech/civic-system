@@ -241,14 +241,14 @@ const SmsMessageForm: React.FC<SmsMessageFormProps> = ({ isOpen, setIsOpen, mess
                 <div className="flex border-b mb-4 py-2">
                     <button
                         type="button"
-                        className={`py-2 px-4 bg-primary rounded-xl font-medium text-sm transition-colors duration-200 ${step === 1 ? 'border-primary text-white' : 'border-transparent text-gray-500 hover:text-gray-700'}`}
+                        className={`py-2 px-4 rounded-xl font-medium text-sm transition-colors duration-200 ${step === 1 ? 'bg-primary text-white' : 'bg-transparent text-gray-500 hover:bg-gray-100'}`}
                         onClick={() => setStep(1)}
                     >
                         1. Message Details
                     </button>
                     <button
                         type="button"
-                        className={`py-2 px-4 bg-primary rounded-xl font-medium text-sm transition-colors duration-200 ${step === 2 ? 'border-primary text-white' : 'border-transparent text-gray-500 hover:text-gray-700'}`}
+                        className={`py-2 px-4 rounded-xl font-medium text-sm transition-colors duration-200 ${step === 2 ? 'bg-primary text-white' : 'bg-transparent text-gray-500 hover:bg-gray-100'}`}
                         onClick={() => createdMessageId ? setStep(2) : toast.error('Please save message details first')}
                         disabled={!createdMessageId}
                     >
