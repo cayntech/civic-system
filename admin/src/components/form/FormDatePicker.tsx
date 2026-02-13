@@ -17,7 +17,7 @@ interface FormDatePickerProps {
     id: string;
     label: string;
     error?: string;
-    value: string | Date;
+    value?: string | Date | null;
     onChange: (date: Date[]) => void;
     onBlur?: () => void;
     disabled?: boolean;
@@ -26,6 +26,7 @@ interface FormDatePickerProps {
     required?: boolean;
     helpText?: string;
     dateFormat?: string;
+    options?: any;
     name?: string;
     'data-testid'?: string;
 }
@@ -43,6 +44,7 @@ const FormDatePicker: React.FC<FormDatePickerProps> = ({
     required = false,
     helpText,
     dateFormat = 'Y-m-d',
+    options = {},
     name,
     'data-testid': dataTestId,
 }) => {
@@ -111,7 +113,9 @@ const FormDatePicker: React.FC<FormDatePickerProps> = ({
                             static: false,
                             disableMobile: true,
                             appendTo: typeof document !== 'undefined' ? document.body : undefined,
-                            onReady: (_selectedDates: any, _dateStr: any, instance: any) => {
+                            ...options,
+                            onReady: (selectedDates: any, dateStr: any, instance: any) => {
+                                if (options?.onReady) options.onReady(selectedDates, dateStr, instance);
                                 if (instance?.calendarContainer) {
                                     instance.calendarContainer.style.zIndex = '2147483647';
                                     instance.calendarContainer.style.position = 'absolute';
@@ -132,10 +136,9 @@ const FormDatePicker: React.FC<FormDatePickerProps> = ({
                             pl-11 pr-10 py-2.5
                             border-2 rounded-lg text-sm
                             ${!disabled ? 'cursor-pointer' : ''}
-                            ${
-                                error
-                                    ? 'border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/20 hover:border-red-600 focus:hover:border-red-500'
-                                    : 'border-gray-300 focus:border-primary focus:ring-2 focus:ring-primary/20 hover:border-gray-400 focus:hover:border-primary dark:border-gray-700 dark:focus:border-primary'
+                            ${error
+                                ? 'border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/20 hover:border-red-600 focus:hover:border-red-500'
+                                : 'border-gray-300 focus:border-primary focus:ring-2 focus:ring-primary/20 hover:border-gray-400 focus:hover:border-primary dark:border-gray-700 dark:focus:border-primary'
                             }
                             ${disabled ? 'bg-gray-100 dark:bg-gray-800 cursor-not-allowed' : ''}
                             ${className}

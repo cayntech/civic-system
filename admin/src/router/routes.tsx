@@ -32,6 +32,7 @@ import Dashboard from '../pages/Index';
 import MailSettings from '../pages/settings/mail';
 import Recipients from '@/pages/recipients';
 import RecipientGroups from '@/pages/recipient-groups';
+import SmsMessages from '@/pages/sms-messages';
 
 
 // Define route types
@@ -126,6 +127,14 @@ export const protectedRoutes: RouteConfig[] = [
         layout: 'default',
         isPublic: false,
         resource: 'Recipient Group',
+    },
+    // SMS Messages
+    {
+        path: '/sms-messages',
+        element: <SmsMessages />,
+        layout: 'default',
+        isPublic: false,
+        // resource: 'SmsMessage', // Todo: Add resource permission
     },
 
     // Profile

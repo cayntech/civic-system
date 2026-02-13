@@ -32,6 +32,7 @@ import { locationApi } from './api/locationApi';
 import { campaignApi } from './api/campaignApi';
 import { recipientApi } from './api/recipientApi';
 import { recipientGroupApi } from './api/recipientGroupApi';
+import { smsMessageApi } from './api/smsMessageApi';
 
 const rootReducer = combineReducers({
     themeConfig: themeConfigSlice,
@@ -66,6 +67,7 @@ const rootReducer = combineReducers({
     [campaignApi.reducerPath]: campaignApi.reducer,
     [recipientApi.reducerPath]: recipientApi.reducer,
     [recipientGroupApi.reducerPath]: recipientGroupApi.reducer,
+    [smsMessageApi.reducerPath]: smsMessageApi.reducer,
 });
 
 export const store = configureStore({
@@ -114,6 +116,7 @@ export const store = configureStore({
             campaignApi.middleware,
             recipientApi.middleware,
             recipientGroupApi.middleware,
+            smsMessageApi.middleware,
         ),
     devTools: process.env.NODE_ENV !== 'production',
 });

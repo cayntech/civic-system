@@ -52,7 +52,7 @@ const QuickLinks = ({ onOpenModal }: QuickLinksProps) => {
 
     return (
         <div className="ltr:mr-2 rtl:ml-2 hidden sm:block">
-            <div className="relative">
+            {/* <div className="relative">
                 <button
                     type="button"
                     onClick={() => setIsOpen(!isOpen)}
@@ -112,7 +112,7 @@ const QuickLinks = ({ onOpenModal }: QuickLinksProps) => {
                         )}
                     </div>
                 )}
-            </div>
+            </div> */}
         </div>
     );
 };

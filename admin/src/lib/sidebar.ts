@@ -1,5 +1,6 @@
 // Import Lucide icons
-import { LayoutDashboard, Users, Settings, Trash2, ClipboardList, Folder, BookOpen, Star, CreditCard, Bell, BarChart2, ShoppingCart, UserCheck, MapPin, Megaphone } from 'lucide-react';
+import { LayoutDashboard, Users, Settings, Trash2, ClipboardList, Folder, BookOpen, Star, CreditCard, Bell, BarChart2, ShoppingCart, UserCheck, MapPin, Megaphone, MessageSquare } from 'lucide-react';
+
 
 // Import interface
 import { MenuItem } from '../types/sidebar';
@@ -59,6 +60,13 @@ export const sidebarMenu: MenuItem[] = [
         icon: Users,
         path: '/recipient-groups',
         resource: 'Recipient Group',
+        action: ['read', 'create', 'update', 'delete'],
+    },
+    {
+        title: 'SMS Messages',
+        icon: MessageSquare,
+        path: '/sms-messages',
+        resource: 'SmsMessage',
         action: ['read', 'create', 'update', 'delete'],
     },
 
