@@ -109,7 +109,7 @@ const themeConfigSlice = createSlice({
         },
 
         setPageTitle(state, { payload }) {
-            document.title = `${payload} | Somrevision - We make learning easy`;
+            document.title = `${payload} | Hopeline Foundation`;
         },
     },
 });

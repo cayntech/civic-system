@@ -31,6 +31,7 @@ import SettingsSmsProviders from '../pages/settings/sms_providers';
 import Dashboard from '../pages/Index';
 import MailSettings from '../pages/settings/mail';
 import Recipients from '@/pages/recipients';
+import RecipientGroups from '@/pages/recipient-groups';
 
 
 // Define route types
@@ -118,6 +119,13 @@ export const protectedRoutes: RouteConfig[] = [
         element: <Recipients />,
         layout: 'default',
         isPublic: false,
+    },
+    {
+        path: '/recipient-groups',
+        element: <RecipientGroups />,
+        layout: 'default',
+        isPublic: false,
+        resource: 'Recipient Group',
     },
 
     // Profile

@@ -54,6 +54,13 @@ export const sidebarMenu: MenuItem[] = [
         resource: 'Recipient',
         action: ['read', 'create', 'update', 'delete'],
     },
+    {
+        title: 'Recipient Group',
+        icon: Users,
+        path: '/recipient-groups',
+        resource: 'Recipient Group',
+        action: ['read', 'create', 'update', 'delete'],
+    },
 
 
 
