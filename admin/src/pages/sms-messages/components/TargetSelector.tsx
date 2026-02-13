@@ -1,11 +1,11 @@
 
 import React from 'react';
 import { Control, Controller, useWatch, FieldErrors } from 'react-hook-form';
-import FormMultiSelect from '../../../components/form/FormMultiSelect';
-import FormSwitch from '../../../components/form/FormSwitch';
-import { useGetAllLocationsQuery } from '../../../store/api/locationApi';
-import { useGetAllRecipientGroupsQuery } from '../../../store/api/recipientGroupApi';
-import { useGetAllRecipientsQuery } from '../../../store/api/recipientApi';
+import FormMultiSelect from '@/components/form/FormMultiSelect';
+import FormSwitch from '@/components/form/FormSwitch';
+import { useGetAllLocationsQuery } from '@/store/api/locationApi';
+import { useGetAllRecipientGroupsQuery } from '@/store/api/recipientGroupApi';
+import { useGetAllRecipientsQuery } from '@/store/api/recipientApi';
 import { SmsMessageFormData } from './SmsMessageForm';
 
 interface TargetSelectorProps {
@@ -18,14 +18,14 @@ const TargetSelector: React.FC<TargetSelectorProps> = ({ control, errors, disabl
     const targetAll = useWatch({ control, name: 'targetAll' });
 
     // API Queries
-    const { data: locationsData, isLoading: isLoadingLocations } = useGetAllLocationsQuery({ pagination: false });
-    const { data: groupsData, isLoading: isLoadingGroups } = useGetAllRecipientGroupsQuery({ pagination: false });
-    const { data: recipientsData, isLoading: isLoadingRecipients } = useGetAllRecipientsQuery({ pagination: false });
+    const { data: locationsData, isLoading: isLoadingLocations } = useGetAllLocationsQuery({ options: { limit: 1000000 } });
+    const { data: groupsData, isLoading: isLoadingGroups } = useGetAllRecipientGroupsQuery({ options: { limit: 1000000 } });
+    const { data: recipientsData, isLoading: isLoadingRecipients } = useGetAllRecipientsQuery({ options: { limit: 1000000 } });
 
     // Options mapping
     const locationOptions = locationsData?.docs?.map((l: any) => ({
         value: l._id,
-        label: l.name
+        label: `${l.district}, ${l.region}`
     })) || [];
 
     const groupOptions = groupsData?.docs?.map((g: any) => ({

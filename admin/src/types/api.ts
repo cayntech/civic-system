@@ -18,6 +18,7 @@ export interface IPopulate {
 }
 
 export interface IQueryParams {
+    pagination?: boolean;
     query?: Record<string, string | number | boolean | string[]> | object;
     search?: { keyword: string; fields: string[] };
     populate?: IPopulate[];

@@ -238,23 +238,24 @@ const SmsMessageForm: React.FC<SmsMessageFormProps> = ({ isOpen, setIsOpen, mess
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
 
                 {/* Stepper / Tabs */}
-                <div className="flex border-b mb-4 py-2">
+                <div className="flex border-b mb-4 gap-3 py-2">
                     <button
                         type="button"
-                        className={`py-2 px-4 rounded-xl font-medium text-sm transition-colors duration-200 ${step === 1 ? 'bg-primary text-white' : 'bg-transparent text-gray-500 hover:bg-gray-100'}`}
+                        className={`py-2 px-4 btn btn-outline  shadow-none font-medium text-sm transition-colors duration-200 ${step === 1 ? 'btn-primary text-white' : 'bg-transparent text-gray-500 hover:bg-gray-100'}`}
                         onClick={() => setStep(1)}
                     >
                         1. Message Details
                     </button>
                     <button
                         type="button"
-                        className={`py-2 px-4 rounded-xl font-medium text-sm transition-colors duration-200 ${step === 2 ? 'bg-primary text-white' : 'bg-transparent text-gray-500 hover:bg-gray-100'}`}
+                        className={`py-2 px-4 btn btn-outline shadow-none font-medium text-sm transition-colors duration-200 ${step === 2 ? 'btn-primary text-white' : 'bg-transparent text-gray-500 hover:bg-gray-100'}`}
                         onClick={() => createdMessageId ? setStep(2) : toast.error('Please save message details first')}
                         disabled={!createdMessageId}
                     >
                         2. Targeting
                     </button>
                 </div>
+
 
                 {step === 1 && (
                     <div className="space-y-4 animate-fadeIn">

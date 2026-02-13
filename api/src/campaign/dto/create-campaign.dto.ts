@@ -1,4 +1,4 @@
-import { IsDateString, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
+import { IsDate, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateCampaignDto {
@@ -14,12 +14,12 @@ export class CreateCampaignDto {
 
     @ApiProperty()
     @IsNotEmpty()
-    @IsDateString()
+    @IsDate()
     startDate: Date;
 
     @ApiProperty()
     @IsNotEmpty()
-    @IsDateString()
+    @IsDate()
     endDate: Date;
 
     @ApiProperty()
