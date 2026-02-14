@@ -3,11 +3,11 @@ import { ORDER_PAYMENT_STATUS, ORDER_STATUS } from './order';
 
 // Shared pagination
 export interface PaginatedResponse<T> {
-    totalCount: number;
+    docs: T[];
+    totalDocs: number;
     page: number;
     limit: number;
     totalPages: number;
-    data: T[];
 }
 
 // Enrollment report
@@ -197,6 +197,147 @@ export interface PaymentReportFilter {
     limit?: number;
 }
 
+// Campaign report
+export interface CampaignReportItem {
+    _id: string;
+    name: string;
+    description?: string;
+    startDate: string;
+    endDate: string;
+    targetAudienceSize: number;
+    status: 'active' | 'inactive' | 'paused' | 'completed';
+    createdAt: string;
+}
+
+export interface CampaignSummary {
+    totalCampaigns: number;
+    activeCampaigns: number;
+    completedCampaigns: number;
+    draftCampaigns: number;
+    byStatus: Array<{ status: string; count: number; percentage: number }>;
+}
+
+export interface CampaignReportResponse extends PaginatedResponse<CampaignReportItem> {
+    summary: CampaignSummary;
+}
+
+export interface CampaignReportFilter {
+    status?: string[];
+    startDate?: string;
+    endDate?: string;
+    page?: number;
+    limit?: number;
+}
+
+// SMS report
+export interface SmsReportItem {
+    _id: string;
+    smsMessage: {
+        _id: string;
+        content: string;
+        campaign: { _id: string; name: string };
+    };
+    recipient: {
+        _id: string;
+        phoneNumber: string;
+        firstName?: string;
+        lastName?: string;
+    };
+    gatewayMessageId?: string;
+    deliveryStatus: 'pending' | 'sent' | 'delivered' | 'failed';
+    sentAt?: string;
+    deliveredAt?: string;
+    failureReason?: string;
+    createdAt: string;
+}
+
+export interface SmsSummary {
+    totalMessages: number;
+    deliveredCount: number;
+    failedCount: number;
+    pendingCount: number;
+    deliveryRate: number;
+    byCampaign: Array<{ campaignId: string; campaignName: string; count: number; deliveryRate: number }>;
+}
+
+export interface SmsReportResponse extends PaginatedResponse<SmsReportItem> {
+    summary: SmsSummary;
+}
+
+export interface SmsReportFilter {
+    campaigns?: string[];
+    status?: string[];
+    startDate?: string;
+    endDate?: string;
+    page?: number;
+    limit?: number;
+}
+
+// Feedback report
+export interface FeedbackReportItem {
+    _id: string;
+    recipient?: { _id: string; phoneNumber: string; firstName?: string; lastName?: string };
+    phoneNumber: string;
+    campaign: { _id: string; name: string };
+    responseText: string;
+    riskLevel: 'normal' | 'flagged' | 'high';
+    receivedAt: string;
+}
+
+export interface FeedbackSummary {
+    totalFeedback: number;
+    highRiskCount: number;
+    mediumRiskCount: number;
+    lowRiskCount: number;
+    byCampaign: Array<{ campaignId: string; campaignName: string; feedbackCount: number; highRiskCount: number }>;
+}
+
+export interface FeedbackReportResponse extends PaginatedResponse<FeedbackReportItem> {
+    summary: FeedbackSummary;
+}
+
+export interface FeedbackReportFilter {
+    campaigns?: string[];
+    riskLevels?: string[];
+    startDate?: string;
+    endDate?: string;
+    page?: number;
+    limit?: number;
+}
+
+// Recipient report
+export interface RecipientReportItem {
+    _id: string;
+    phoneNumber: string;
+    location?: { _id: string; country: string; region: string; district: string };
+    gender?: string;
+    languageCode: string;
+    isActive: boolean;
+    createdAt: string;
+}
+
+export interface RecipientSummary {
+    totalRecipients: number;
+    activeRecipients: number;
+    optedOutCount: number;
+    byLocation: Array<{ locationId: string; locationName: string; count: number }>;
+    byGender: Array<{ gender: string; count: number; percentage: number }>;
+}
+
+export interface RecipientReportResponse extends PaginatedResponse<RecipientReportItem> {
+    summary: RecipientSummary;
+}
+
+export interface RecipientReportFilter {
+    locations?: string[];
+    genders?: string[];
+    isActive?: boolean;
+    startDate?: string;
+    endDate?: string;
+    page?: number;
+    limit?: number;
+}
+
 export const USER_STATUS = {
     ACTIVE: 'active',
     INACTIVE: 'inactive',
@@ -208,4 +349,24 @@ export const PAYMENT_STATUS = {
     COMPLETED: 'completed',
     FAILED: 'failed',
     CANCELLED: 'cancelled',
+} as const;
+
+export const CAMPAIGN_STATUS = {
+    ACTIVE: 'active',
+    INACTIVE: 'inactive',
+    PAUSED: 'paused',
+    COMPLETED: 'completed',
+} as const;
+
+export const SMS_DELIVERY_STATUS = {
+    PENDING: 'pending',
+    SENT: 'sent',
+    DELIVERED: 'delivered',
+    FAILED: 'failed',
+} as const;
+
+export const RISK_LEVEL = {
+    NORMAL: 'normal',
+    FLAGGED: 'flagged',
+    HIGH: 'high',
 } as const;

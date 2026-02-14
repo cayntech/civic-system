@@ -204,9 +204,6 @@ export class SmsMessageService extends BaseService<SmsMessageDocument> {
             recipient = await this.recipientService.findOne(deliveryLog.recipient.toString());
         }
 
-        if (!recipient) {
-            throw new BadRequestException(`Recipient with phone number ${Sender} not found`);
-        }
 
         // 4. Determine campaign (fallback to a default if necessary, but here we require it or log error)
         if (!campaignId) {
@@ -215,7 +212,8 @@ export class SmsMessageService extends BaseService<SmsMessageDocument> {
 
         // 5. Store feedback response
         await this.feedbackResponseService.logResponse({
-            recipient: recipient._id as any,
+            recipient: recipient?._id as any,
+            phoneNumber: Sender,
             campaign: campaignId as any,
             smsMessage: smsMessageId as any,
             responseText: MessageText,

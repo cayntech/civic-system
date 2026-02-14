@@ -3,30 +3,12 @@ import { baseQueryWithToken } from './baseQuery';
 import {
     SystemStatus,
     ChartData,
-    ContentGrowthData,
     UserDistribution,
     RecentUser,
-    RecentLesson,
-    RecentQuiz,
-    RecentReviews,
-    TopLessons,
-    EnrollmentStatus,
-    EnrollmentDistribution,
-    RecentEnrollment,
-    TopStudent,
-    EnrollmentCompletion,
-    CancellationAnalytics,
-    PlanPerformance,
-    ExpiringSoon,
-    FinancialStatus,
-    FinancialGrowth,
-    RevenueTrends,
-    RevenueDistribution,
-    RevenueByPlan,
-    TopCustomer,
-    PaymentAnalytics,
-    MonthlyPerformance,
-    RevenueForecast,
+    SmsStatus,
+    RecentCampaign,
+    RecentFeedback,
+    DeliveryTrends,
 } from '../../types/dashboard';
 
 export const dashboardApi = createApi({
@@ -41,17 +23,12 @@ export const dashboardApi = createApi({
         }),
 
         getUserGrowth: builder.query<ChartData, void>({
-            query: () => '/dashboard/system/user-growth',
+            query: () => '/dashboard/system/growth',
             providesTags: [{ type: 'Dashboard', id: 'user-growth' }],
         }),
 
-        getContentGrowth: builder.query<ContentGrowthData, void>({
-            query: () => '/dashboard/system/content-growth',
-            providesTags: [{ type: 'Dashboard', id: 'content-growth' }],
-        }),
-
         getUserDistribution: builder.query<UserDistribution, void>({
-            query: () => '/dashboard/system/user-distribution',
+            query: () => '/dashboard/system/distribution',
             providesTags: [{ type: 'Dashboard', id: 'user-distribution' }],
         }),
 
@@ -60,136 +37,48 @@ export const dashboardApi = createApi({
             providesTags: [{ type: 'Dashboard', id: 'recent-users' }],
         }),
 
-        getRecentLessons: builder.query<RecentLesson[], void>({
-            query: () => '/dashboard/system/recent-lessons',
-            providesTags: [{ type: 'Dashboard', id: 'recent-lessons' }],
+        // SMS Dashboard endpoints
+        getSmsStatus: builder.query<SmsStatus, void>({
+            query: () => '/dashboard/sms/status',
+            providesTags: [{ type: 'Dashboard', id: 'sms-status' }],
         }),
 
-        getRecentQuizzes: builder.query<RecentQuiz[], void>({
-            query: () => '/dashboard/system/recent-quizzes',
-            providesTags: [{ type: 'Dashboard', id: 'recent-quizzes' }],
+        getCampaignTrends: builder.query<ChartData, void>({
+            query: () => '/dashboard/sms/campaign-trends',
+            providesTags: [{ type: 'Dashboard', id: 'campaign-trends' }],
         }),
 
-        getRecentReviews: builder.query<RecentReviews, void>({
-            query: () => '/dashboard/system/recent-reviews',
-            providesTags: [{ type: 'Dashboard', id: 'recent-reviews' }],
+        getMessageTrends: builder.query<ChartData, void>({
+            query: () => '/dashboard/sms/message-trends',
+            providesTags: [{ type: 'Dashboard', id: 'message-trends' }],
         }),
 
-        getTopLessons: builder.query<TopLessons, void>({
-            query: () => '/dashboard/system/top-lessons',
-            providesTags: [{ type: 'Dashboard', id: 'top-lessons' }],
+        getFeedbackDistribution: builder.query<UserDistribution, void>({
+            query: () => '/dashboard/sms/feedback-distribution',
+            providesTags: [{ type: 'Dashboard', id: 'feedback-distribution' }],
         }),
 
-        // Enrollment Dashboard endpoints
-        getEnrollmentStatus: builder.query<EnrollmentStatus, void>({
-            query: () => '/dashboard/enrollment/status',
-            providesTags: [{ type: 'Dashboard', id: 'enrollment-status' }],
+        getDeliveryDistribution: builder.query<UserDistribution, void>({
+            query: () => '/dashboard/sms/delivery-distribution',
+            providesTags: [{ type: 'Dashboard', id: 'delivery-distribution' }],
         }),
 
-        getEnrollmentGrowth: builder.query<ChartData, void>({
-            query: () => '/dashboard/enrollment/growth',
-            providesTags: [{ type: 'Dashboard', id: 'enrollment-growth' }],
+        getRecentCampaigns: builder.query<RecentCampaign[], void>({
+            query: () => '/dashboard/sms/recent-campaigns',
+            providesTags: [{ type: 'Dashboard', id: 'recent-campaigns' }],
         }),
 
-        getEnrollmentTrends: builder.query<ContentGrowthData, void>({
-            query: () => '/dashboard/enrollment/trends',
-            providesTags: [{ type: 'Dashboard', id: 'enrollment-trends' }],
+        getRecentFeedback: builder.query<RecentFeedback[], void>({
+            query: () => '/dashboard/sms/recent-feedback',
+            providesTags: [{ type: 'Dashboard', id: 'recent-feedback' }],
         }),
-
-        getEnrollmentDistribution: builder.query<EnrollmentDistribution, void>({
-            query: () => '/dashboard/enrollment/distribution',
-            providesTags: [{ type: 'Dashboard', id: 'enrollment-distribution' }],
+        getDeliveryTrends: builder.query<DeliveryTrends, void>({
+            query: () => '/dashboard/sms/delivery-trends',
+            providesTags: [{ type: 'Dashboard', id: 'delivery-trends' }],
         }),
-
-        getEnrollmentsByPlan: builder.query<EnrollmentDistribution, void>({
-            query: () => '/dashboard/enrollment/by-plan',
-            providesTags: [{ type: 'Dashboard', id: 'enrollments-by-plan' }],
-        }),
-
-        getEnrollmentsByLevel: builder.query<EnrollmentDistribution, void>({
-            query: () => '/dashboard/enrollment/by-level',
-            providesTags: [{ type: 'Dashboard', id: 'enrollments-by-level' }],
-        }),
-
-        getEnrollmentsByCurriculum: builder.query<EnrollmentDistribution, void>({
-            query: () => '/dashboard/enrollment/by-curriculum',
-            providesTags: [{ type: 'Dashboard', id: 'enrollments-by-curriculum' }],
-        }),
-
-        getRecentEnrollments: builder.query<RecentEnrollment[], void>({
-            query: () => '/dashboard/enrollment/recent-enrollments',
-            providesTags: [{ type: 'Dashboard', id: 'recent-enrollments' }],
-        }),
-
-        getTopStudents: builder.query<TopStudent[], void>({
-            query: () => '/dashboard/enrollment/top-students',
-            providesTags: [{ type: 'Dashboard', id: 'top-students' }],
-        }),
-
-        getEnrollmentCompletion: builder.query<EnrollmentCompletion, void>({
-            query: () => '/dashboard/enrollment/completion',
-            providesTags: [{ type: 'Dashboard', id: 'enrollment-completion' }],
-        }),
-
-        getCancellationAnalytics: builder.query<CancellationAnalytics, void>({
-            query: () => '/dashboard/enrollment/cancellation-analytics',
-            providesTags: [{ type: 'Dashboard', id: 'cancellation-analytics' }],
-        }),
-
-        getPlanPerformance: builder.query<PlanPerformance[], void>({
-            query: () => '/dashboard/enrollment/plan-performance',
-            providesTags: [{ type: 'Dashboard', id: 'plan-performance' }],
-        }),
-
-        getExpiringSoon: builder.query<ExpiringSoon, void>({
-            query: () => '/dashboard/enrollment/expiring-soon',
-            providesTags: [{ type: 'Dashboard', id: 'expiring-soon' }],
-        }),
-
-        // Financial Dashboard endpoints
-        getFinancialStatus: builder.query<FinancialStatus, void>({
-            query: () => '/dashboard/financial/status',
-            providesTags: [{ type: 'Dashboard', id: 'financial-status' }],
-        }),
-
-        getFinancialGrowth: builder.query<FinancialGrowth, void>({
-            query: () => '/dashboard/financial/growth',
-            providesTags: [{ type: 'Dashboard', id: 'financial-growth' }],
-        }),
-
-        getRevenueTrends: builder.query<RevenueTrends, void>({
-            query: () => '/dashboard/financial/trends',
-            providesTags: [{ type: 'Dashboard', id: 'revenue-trends' }],
-        }),
-
-        getRevenueDistribution: builder.query<RevenueDistribution, void>({
-            query: () => '/dashboard/financial/distribution',
-            providesTags: [{ type: 'Dashboard', id: 'revenue-distribution' }],
-        }),
-
-        getRevenueByPlan: builder.query<RevenueByPlan[], void>({
-            query: () => '/dashboard/financial/by-plan',
-            providesTags: [{ type: 'Dashboard', id: 'revenue-by-plan' }],
-        }),
-
-        getTopCustomers: builder.query<TopCustomer[], void>({
-            query: () => '/dashboard/financial/top-customers',
-            providesTags: [{ type: 'Dashboard', id: 'top-customers' }],
-        }),
-
-        getPaymentAnalytics: builder.query<PaymentAnalytics, void>({
-            query: () => '/dashboard/financial/payment-analytics',
-            providesTags: [{ type: 'Dashboard', id: 'payment-analytics' }],
-        }),
-
-        getMonthlyPerformance: builder.query<MonthlyPerformance, void>({
-            query: () => '/dashboard/financial/monthly-performance',
-            providesTags: [{ type: 'Dashboard', id: 'monthly-performance' }],
-        }),
-
-        getRevenueForecast: builder.query<RevenueForecast, void>({
-            query: () => '/dashboard/financial/forecast',
-            providesTags: [{ type: 'Dashboard', id: 'revenue-forecast' }],
+        getFeedbackTrends: builder.query<ChartData, void>({
+            query: () => '/dashboard/sms/feedback-trends',
+            providesTags: [{ type: 'Dashboard', id: 'feedback-trends' }],
         }),
     }),
 });
@@ -197,33 +86,15 @@ export const dashboardApi = createApi({
 export const {
     useGetSystemStatusQuery,
     useGetUserGrowthQuery,
-    useGetContentGrowthQuery,
     useGetUserDistributionQuery,
     useGetRecentUsersQuery,
-    useGetRecentLessonsQuery,
-    useGetRecentQuizzesQuery,
-    useGetRecentReviewsQuery,
-    useGetTopLessonsQuery,
-    useGetEnrollmentStatusQuery,
-    useGetEnrollmentGrowthQuery,
-    useGetEnrollmentTrendsQuery,
-    useGetEnrollmentDistributionQuery,
-    useGetEnrollmentsByPlanQuery,
-    useGetEnrollmentsByLevelQuery,
-    useGetEnrollmentsByCurriculumQuery,
-    useGetRecentEnrollmentsQuery,
-    useGetTopStudentsQuery,
-    useGetEnrollmentCompletionQuery,
-    useGetCancellationAnalyticsQuery,
-    useGetPlanPerformanceQuery,
-    useGetExpiringSoonQuery,
-    useGetFinancialStatusQuery,
-    useGetFinancialGrowthQuery,
-    useGetRevenueTrendsQuery,
-    useGetRevenueDistributionQuery,
-    useGetRevenueByPlanQuery,
-    useGetTopCustomersQuery,
-    useGetPaymentAnalyticsQuery,
-    useGetMonthlyPerformanceQuery,
-    useGetRevenueForecastQuery,
+    useGetSmsStatusQuery,
+    useGetCampaignTrendsQuery,
+    useGetMessageTrendsQuery,
+    useGetFeedbackDistributionQuery,
+    useGetDeliveryDistributionQuery,
+    useGetRecentCampaignsQuery,
+    useGetRecentFeedbackQuery,
+    useGetDeliveryTrendsQuery,
+    useGetFeedbackTrendsQuery,
 } = dashboardApi;

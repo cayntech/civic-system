@@ -1,28 +1,79 @@
 /* eslint-disable prettier/prettier */
-import { Controller, Get, HttpStatus, UseGuards } from '@nestjs/common';
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
+import { Controller, Get, UseGuards } from '@nestjs/common';
 import {
-    CheckPolicies,
-    PoliciesGuard,
-} from '../../common/casl/guards/policy.guard';
-import { DashboardService } from '../services/dashboard.service';
+    ApiTags,
+    ApiOperation,
+    ApiResponse,
+    ApiBearerAuth,
+} from '@nestjs/swagger';
+import { SystemDashboardService } from '../services/dashboard.service';
+import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
+import { PoliciesGuard, CheckPolicies } from '../../common/casl/guards/policy.guard';
+import { User } from '../../common/decorators/user.decorator';
 import { ReadDashboardPolicy } from '../policies/dashboard.policy';
 
-@ApiTags('Dashboard')
-@Controller('dashboard')
+@ApiTags('Dashboard - System')
+@Controller('dashboard/system')
 @UseGuards(JwtAuthGuard, PoliciesGuard)
-export class DashboardController {
-    constructor(private readonly dashboardService: DashboardService) { }
+@ApiBearerAuth()
+export class SystemDashboardController {
+    constructor(
+        private readonly systemDashboardService: SystemDashboardService,
+    ) { }
 
-    @Get('stats')
+    @Get('status')
     @CheckPolicies(ReadDashboardPolicy)
-    @ApiOperation({ summary: 'Get dashboard statistics' })
-    @ApiResponse({
-        status: HttpStatus.OK,
-        description: 'Dashboard statistics retrieved successfully',
+    @ApiOperation({
+        summary: 'Get system status overview',
+        description: 'Returns key system metrics including user counts',
     })
-    async getDashboardStats() {
-        return this.dashboardService.getDashboardStats();
+    @ApiResponse({
+        status: 200,
+        description: 'System status summary',
+    })
+    async getSystemStatus(@User() user: any) {
+        return this.systemDashboardService.getSystemStatus(user);
+    }
+
+    @Get('growth')
+    @CheckPolicies(ReadDashboardPolicy)
+    @ApiOperation({
+        summary: 'Get user growth metrics',
+        description: 'Returns month-over-month user growth data',
+    })
+    @ApiResponse({
+        status: 200,
+        description: 'User growth data',
+    })
+    async getUserGrowth(@User() user: any) {
+        return this.systemDashboardService.getUserGrowth(user);
+    }
+
+    @Get('distribution')
+    @CheckPolicies(ReadDashboardPolicy)
+    @ApiOperation({
+        summary: 'Get user distribution by status',
+        description: 'Returns breakdown of users by status',
+    })
+    @ApiResponse({
+        status: 200,
+        description: 'User distribution data',
+    })
+    async getUserDistribution(@User() user: any) {
+        return this.systemDashboardService.getUserDistribution(user);
+    }
+
+    @Get('recent-users')
+    @CheckPolicies(ReadDashboardPolicy)
+    @ApiOperation({
+        summary: 'Get recent users',
+        description: 'Returns the 10 most recently registered users',
+    })
+    @ApiResponse({
+        status: 200,
+        description: 'List of recent users',
+    })
+    async getRecentUsers(@User() user: any) {
+        return this.systemDashboardService.getRecentUsers(user);
     }
 }

@@ -10,45 +10,45 @@ interface QuickLinksProps {
 
 const QuickLinks = ({ onOpenModal }: QuickLinksProps) => {
     const [isOpen, setIsOpen] = useState(false);
-    const { selectedCurriculum, setSelectedCurriculum } = useCurriculum();
+    // const { selectedCurriculum, setSelectedCurriculum } = useCurriculum();
 
-    const { data: curriculumsData, isLoading } = useGetAllCurriculumsQuery({
-        search: { keyword: '', fields: ['name', 'code', 'status'] },
-        options: { limit: 50, page: 1, sort: { createdAt: 'desc' } },
-    });
+    // const { data: curriculumsData, isLoading } = useGetAllCurriculumsQuery({
+    //     search: { keyword: '', fields: ['name', 'code', 'status'] },
+    //     options: { limit: 50, page: 1, sort: { createdAt: 'desc' } },
+    // });
 
-    const curriculums = curriculumsData?.docs || [];
+    // const curriculums = curriculumsData?.docs || [];
 
-    // Auto-select first curriculum if none is selected and curriculums are loaded
-    useEffect(() => {
-        if (curriculums.length > 0 && !selectedCurriculum) {
-            // Try to load from localStorage first
-            const savedCurriculumId = localStorage.getItem('selectedCurriculumId');
-            if (savedCurriculumId) {
-                const savedCurriculum = curriculums.find((c) => c._id === savedCurriculumId);
-                if (savedCurriculum) {
-                    setSelectedCurriculum(savedCurriculum);
-                    return;
-                }
-            }
-            // If no saved curriculum or saved curriculum not found, select the first one
-            setSelectedCurriculum(curriculums[0]);
-        }
-    }, [curriculums, selectedCurriculum, setSelectedCurriculum]);
+    // // Auto-select first curriculum if none is selected and curriculums are loaded
+    // useEffect(() => {
+    //     if (curriculums.length > 0 && !selectedCurriculum) {
+    //         // Try to load from localStorage first
+    //         const savedCurriculumId = localStorage.getItem('selectedCurriculumId');
+    //         if (savedCurriculumId) {
+    //             const savedCurriculum = curriculums.find((c) => c._id === savedCurriculumId);
+    //             if (savedCurriculum) {
+    //                 setSelectedCurriculum(savedCurriculum);
+    //                 return;
+    //             }
+    //         }
+    //         // If no saved curriculum or saved curriculum not found, select the first one
+    //         setSelectedCurriculum(curriculums[0]);
+    //     }
+    // }, [curriculums, selectedCurriculum, setSelectedCurriculum]);
 
-    const handleCurriculumSelect = (curriculum: ICurriculum) => {
-        setSelectedCurriculum(curriculum);
-        // Save to localStorage
-        localStorage.setItem('selectedCurriculumId', curriculum._id);
-        setIsOpen(false);
-    };
+    // const handleCurriculumSelect = (curriculum: ICurriculum) => {
+    //     setSelectedCurriculum(curriculum);
+    //     // Save to localStorage
+    //     localStorage.setItem('selectedCurriculumId', curriculum._id);
+    //     setIsOpen(false);
+    // };
 
-    const handleClearSelection = () => {
-        setSelectedCurriculum(null);
-        // Remove from localStorage
-        localStorage.removeItem('selectedCurriculumId');
-        setIsOpen(false);
-    };
+    // const handleClearSelection = () => {
+    //     setSelectedCurriculum(null);
+    //     // Remove from localStorage
+    //     localStorage.removeItem('selectedCurriculumId');
+    //     setIsOpen(false);
+    // };
 
     return (
         <div className="ltr:mr-2 rtl:ml-2 hidden sm:block">

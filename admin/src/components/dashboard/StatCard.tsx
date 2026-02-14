@@ -30,34 +30,48 @@ const StatCard: React.FC<StatCardProps> = ({ title, count, previousCount, icon, 
     };
 
     return (
-        <div className={`panel p-0 ${gradientColors} text-white overflow-hidden`}>
-            <div className="p-6">
-                <div className="flex items-center justify-between mb-5">
-                    <div className="flex items-center">
-                        {icon}
-                        <h5 className="font-semibold text-lg">{title}</h5>
+        <div className={`panel p-0 ${gradientColors} text-white overflow-hidden h-full flex flex-col`}>
+            <div className="p-5 flex-1 flex flex-col">
+                <div className="flex items-start justify-between mb-4 min-h-[48px]">
+                    <div className="flex items-start overflow-hidden">
+                        <div className="mt-1 mr-2 flex-shrink-0 opacity-80">
+                            {icon}
+                        </div>
+                        <h5 className="font-bold text-base leading-tight mt-1 line-clamp-2">{title}</h5>
                     </div>
-                    <span className="bg-white/20 text-white text-xs px-2 py-1 rounded-full">{badgeText}</span>
+                    <span className="bg-white/20 text-white text-[10px] px-2 py-0.5 rounded-full whitespace-nowrap ml-2 mt-1.5 flex-shrink-0">
+                        {badgeText}
+                    </span>
                 </div>
-                {isLoading ? <div className="h-10 bg-white/20 rounded animate-pulse w-20"></div> : <div className="text-4xl font-bold">{displayValue || count}</div>}
-                {showGrowth && (
-                    <div className="flex items-center mt-4">
-                        {isLoading ? (
-                            <>
-                                <div className="h-6 bg-white/20 rounded-full w-16 mr-2 animate-pulse"></div>
-                                <div className="h-3 bg-white/20 rounded w-20 animate-pulse"></div>
-                            </>
-                        ) : (
-                            <>
-                                <span className={`text-xs px-2 py-1 rounded-full mr-2 ${isPositiveGrowth(count, previousCount) ? 'bg-green-400/20' : 'bg-red-400/20'}`}>
-                                    {isPositiveGrowth(count, previousCount) ? <ArrowUpRight size={12} className="inline mr-1" /> : <ArrowUpRight size={12} className="inline mr-1 rotate-180" />}
-                                    {formatGrowth(count, previousCount)}
-                                </span>
-                                <span className="text-xs text-white/80">vs last month</span>
-                            </>
-                        )}
-                    </div>
-                )}
+                <div className="flex-1 flex flex-col justify-end">
+                    {isLoading ? (
+                        <div className="h-10 bg-white/20 rounded animate-pulse w-24 mb-2"></div>
+                    ) : (
+                        <div className="text-3xl font-bold mb-1">{displayValue || count}</div>
+                    )}
+
+                    {showGrowth && (
+                        <div className="flex items-center mt-2">
+                            {isLoading ? (
+                                <>
+                                    <div className="h-4 bg-white/20 rounded-full w-12 mr-2 animate-pulse"></div>
+                                    <div className="h-3 bg-white/20 rounded w-16 animate-pulse"></div>
+                                </>
+                            ) : (
+                                <>
+                                    <span className={`text-[10px] px-1.5 py-0.5 rounded-full mr-2 flex items-center ${isPositiveGrowth(count, previousCount) ? 'bg-green-400/30' : 'bg-red-400/30'}`}>
+                                        {isPositiveGrowth(count, previousCount) ?
+                                            <ArrowUpRight size={10} className="mr-0.5" /> :
+                                            <ArrowUpRight size={10} className="mr-0.5 rotate-180" />
+                                        }
+                                        {formatGrowth(count, previousCount)}
+                                    </span>
+                                    <span className="text-[10px] text-white/70">vs last month</span>
+                                </>
+                            )}
+                        </div>
+                    )}
+                </div>
             </div>
             {showViewLink && (
                 <div className="h-12 bg-white/10">

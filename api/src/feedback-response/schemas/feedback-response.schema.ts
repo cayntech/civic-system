@@ -6,8 +6,11 @@ export type FeedbackResponseDocument = FeedbackResponse & Document;
 
 @Schema({ timestamps: true, versionKey: false, collection: 'feedback_responses' })
 export class FeedbackResponse {
-    @Prop({ type: Types.ObjectId, ref: 'Recipient', required: true })
-    recipient: Types.ObjectId;
+    @Prop({ type: Types.ObjectId, ref: 'Recipient' })
+    recipient?: Types.ObjectId;
+
+    @Prop({ required: true, trim: true })
+    phoneNumber: string;
 
     @Prop({ type: Types.ObjectId, ref: 'Campaign', required: true })
     campaign: Types.ObjectId;

@@ -33,6 +33,16 @@ import MailSettings from '../pages/settings/mail';
 import Recipients from '@/pages/recipients';
 import RecipientGroups from '@/pages/recipient-groups';
 import SmsMessages from '@/pages/sms-messages';
+import SystemDashboard from '../pages/dashboard/SystemDashboard';
+import SmsDashboard from '../pages/dashboard/SmsDashboard';
+
+// Reports
+import Reports from '../pages/reports';
+import CampaignReport from '../pages/reports/CampaignReport';
+import SmsReport from '../pages/reports/SmsReport';
+import FeedbackReport from '../pages/reports/FeedbackReport';
+import RecipientReport from '../pages/reports/RecipientReport';
+import UserReport from '../pages/reports/UserReport';
 
 
 // Define route types
@@ -76,13 +86,27 @@ export const publicRoutes: RouteConfig[] = [
 
 // Protected routes - require authentication
 export const protectedRoutes: RouteConfig[] = [
-    // Redirect from root to users
+    // Redirect from root to system dashboard
     {
         path: '/',
-        element: <Dashboard />,
+        element: <Navigate to="/dashboard/system" replace />,
         layout: 'default',
-        isPublic: false, // Protected route
-        resource: 'Users',
+        isPublic: false,
+    },
+    {
+        path: '/dashboard/system',
+        element: <SystemDashboard />,
+        layout: 'default',
+        isPublic: false,
+        resource: 'Dashboard',
+        action: 'read',
+    },
+    {
+        path: '/dashboard/sms',
+        element: <SmsDashboard />,
+        layout: 'default',
+        isPublic: false,
+        resource: 'Dashboard',
         action: 'read',
     },
 
@@ -144,6 +168,56 @@ export const protectedRoutes: RouteConfig[] = [
         layout: 'default',
         isPublic: false,
         resource: 'Profile',
+        action: 'read',
+    },
+
+    // Reports
+    {
+        path: '/reports',
+        element: <Reports />,
+        layout: 'default',
+        isPublic: false,
+        resource: 'Report',
+        action: 'read',
+    },
+    {
+        path: '/reports/campaigns',
+        element: <CampaignReport />,
+        layout: 'default',
+        isPublic: false,
+        resource: 'Report',
+        action: 'read',
+    },
+    {
+        path: '/reports/sms',
+        element: <SmsReport />,
+        layout: 'default',
+        isPublic: false,
+        resource: 'Report',
+        action: 'read',
+    },
+    {
+        path: '/reports/feedback',
+        element: <FeedbackReport />,
+        layout: 'default',
+        isPublic: false,
+        resource: 'Report',
+        action: 'read',
+    },
+    {
+        path: '/reports/recipients',
+        element: <RecipientReport />,
+        layout: 'default',
+        isPublic: false,
+        resource: 'Report',
+        action: 'read',
+    },
+    {
+        path: '/reports/users',
+        element: <UserReport />,
+        layout: 'default',
+        isPublic: false,
+        resource: 'Report',
         action: 'read',
     },
 

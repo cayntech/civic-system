@@ -23,9 +23,6 @@ import store from './store/index';
 // Modal Context
 import { ModalProvider } from './contexts/ModalContext';
 
-// Curriculum Context
-import { CurriculumProvider } from './contexts/CurriculumContext';
-
 // Create a client for React Query
 const queryClient = new QueryClient({
     defaultOptions: {
@@ -43,11 +40,9 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
             <Provider store={store}>
                 <QueryClientProvider client={queryClient}>
                     <MantineProvider>
-                        <CurriculumProvider>
-                            <ModalProvider>
-                                <RouterProvider router={router} />
-                            </ModalProvider>
-                        </CurriculumProvider>
+                        <ModalProvider>
+                            <RouterProvider router={router} />
+                        </ModalProvider>
                     </MantineProvider>
                 </QueryClientProvider>
             </Provider>
