@@ -12,6 +12,11 @@ export class CreateRecipientDto {
     @IsMongoId()
     location?: string;
 
+    @ApiProperty({ required: false })
+    @IsOptional()
+    @IsString()
+    gender?: string;
+
     @ApiProperty({ required: false, default: 'so' })
     @IsOptional()
     @IsString()
