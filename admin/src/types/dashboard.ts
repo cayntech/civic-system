@@ -1,49 +1,69 @@
 export interface SystemStatus {
     users: {
-        totalUsers: number;
-        userGrowthLastMonth: number;
+        total: number;
+        active: number;
+        inactive: number;
+        verified: number;
     };
-    curriculum: {
-        totalCurriculums: number;
-        curriculumGrowthLastMonth: number;
+}
+
+export interface SmsStatus {
+    campaigns: {
+        total: number;
+        active: number;
     };
-    content: {
-        levels: {
-            totalLevels: number;
-            levelGrowthLastMonth: number;
-        };
-        classes: {
-            totalClasses: number;
-            classGrowthLastMonth: number;
-        };
-        subjects: {
-            totalSubjects: number;
-            subjectGrowthLastMonth: number;
-        };
-        lessons: {
-            totalLessons: number;
-            lessonGrowthLastMonth: number;
-        };
-        nationalExaminations: {
-            totalNationalExaminations: number;
-            nationalExaminationGrowthLastMonth: number;
-        };
-        quizzes: {
-            totalQuizzes: number;
-            quizGrowthLastMonth: number;
-        };
+    messages: {
+        total: number;
+        sent: number;
+        pending: number;
     };
-    media: {
-        totalFiles: number;
-        totalFolders: number;
-        totalStorageUsed: number;
-        totalStorageFormatted: string;
+    delivery: {
+        total: number;
+        delivered: number;
+        failed: number;
+        rate: number;
     };
+    feedback: {
+        total: number;
+        rate: number;
+        autoReplies: number;
+    };
+}
+
+export interface RecentCampaign {
+    _id: string;
+    name: string;
+    description: string;
+    status: string;
+    startDate: string;
+    endDate: string;
+    createdAt: string;
+}
+
+export interface RecentFeedback {
+    _id: string;
+    recipient?: {
+        phoneNumber: string;
+    };
+    phoneNumber: string;
+    campaign: {
+        name: string;
+    };
+    responseText: string;
+    responseType: string;
+    riskLevel: string;
+    receivedAt: string;
 }
 
 export interface ChartData {
     labels: string[];
     data: number[];
+}
+
+export interface DeliveryTrends {
+    labels: string[];
+    delivered: number[];
+    failed: number[];
 }
 
 export interface ContentGrowthData {
@@ -374,22 +394,15 @@ export const DASHBOARD_TYPES: DashboardType[] = [
     {
         id: 'system',
         name: 'System Dashboard',
-        description: 'Overview of system statistics and performance',
+        description: 'Overview of system statistics and user performance',
         icon: 'system',
         route: '/dashboard/system',
     },
     {
-        id: 'enrollment',
-        name: 'Enrollment Dashboard',
-        description: 'Student enrollment analytics and trends',
-        icon: 'enrollment',
-        route: '/dashboard/enrollment',
-    },
-    {
-        id: 'financial',
-        name: 'Financial Dashboard',
-        description: 'Revenue and financial performance metrics',
-        icon: 'financial',
-        route: '/dashboard/financial',
+        id: 'sms',
+        name: 'SMS Dashboard',
+        description: 'Campaign and messaging analytics',
+        icon: 'sms',
+        route: '/dashboard/sms',
     },
 ];

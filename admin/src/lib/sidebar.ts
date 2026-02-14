@@ -9,9 +9,23 @@ export const sidebarMenu: MenuItem[] = [
     {
         title: 'dashboard',
         icon: LayoutDashboard,
-        path: '/dashboard',
+        path: '/dashboard/system',
         resource: 'Dashboard',
         action: 'read',
+        children: [
+            {
+                title: 'system_dashboard',
+                path: '/dashboard/system',
+                resource: 'Dashboard',
+                action: 'read',
+            },
+            {
+                title: 'sms_dashboard',
+                path: '/dashboard/sms',
+                resource: 'Dashboard',
+                action: 'read',
+            },
+        ],
     },
 
     {

@@ -33,6 +33,8 @@ import MailSettings from '../pages/settings/mail';
 import Recipients from '@/pages/recipients';
 import RecipientGroups from '@/pages/recipient-groups';
 import SmsMessages from '@/pages/sms-messages';
+import SystemDashboard from '../pages/dashboard/SystemDashboard';
+import SmsDashboard from '../pages/dashboard/SmsDashboard';
 
 
 // Define route types
@@ -76,13 +78,27 @@ export const publicRoutes: RouteConfig[] = [
 
 // Protected routes - require authentication
 export const protectedRoutes: RouteConfig[] = [
-    // Redirect from root to users
+    // Redirect from root to system dashboard
     {
         path: '/',
-        element: <Dashboard />,
+        element: <Navigate to="/dashboard/system" replace />,
         layout: 'default',
-        isPublic: false, // Protected route
-        resource: 'Users',
+        isPublic: false,
+    },
+    {
+        path: '/dashboard/system',
+        element: <SystemDashboard />,
+        layout: 'default',
+        isPublic: false,
+        resource: 'Dashboard',
+        action: 'read',
+    },
+    {
+        path: '/dashboard/sms',
+        element: <SmsDashboard />,
+        layout: 'default',
+        isPublic: false,
+        resource: 'Dashboard',
         action: 'read',
     },
 
