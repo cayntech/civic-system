@@ -1,15 +1,32 @@
 import { BaseApi } from './baseApi';
-import { EnrollmentReportFilter, EnrollmentReportResponse, OrderReportFilter, OrderReportResponse, UserReportFilter, UserReportResponse, PaymentReportFilter, PaymentReportResponse } from '../../types/reports';
+import {
+    EnrollmentReportFilter,
+    EnrollmentReportResponse,
+    OrderReportFilter,
+    OrderReportResponse,
+    UserReportFilter,
+    UserReportResponse,
+    PaymentReportFilter,
+    PaymentReportResponse,
+    CampaignReportFilter,
+    CampaignReportResponse,
+    SmsReportFilter,
+    SmsReportResponse,
+    FeedbackReportFilter,
+    FeedbackReportResponse,
+    RecipientReportFilter,
+    RecipientReportResponse
+} from '../../types/reports';
 
 // Helper function to format report filter params
 const formatReportParams = (params: any) => {
     if (!params) return {};
-    
+
     const formatted: Record<string, any> = {};
-    
+
     Object.entries(params).forEach(([key, value]) => {
         if (value === undefined || value === null) return;
-        
+
         // Handle arrays - for single item arrays, send just the value
         // NestJS with @Transform decorator will handle it
         if (Array.isArray(value)) {
@@ -23,7 +40,7 @@ const formatReportParams = (params: any) => {
             formatted[key] = value;
         }
     });
-    
+
     return formatted;
 };
 
@@ -71,6 +88,38 @@ class ReportsApi extends BaseApi<any> {
                     }),
                     providesTags: [{ type: 'reports', id: 'PAYMENTS' }],
                 }),
+                getCampaignReport: builder.query<CampaignReportResponse, CampaignReportFilter | undefined>({
+                    query: (params = {} as CampaignReportFilter) => ({
+                        url: `/reports/campaigns`,
+                        method: 'GET',
+                        params: formatReportParams(params),
+                    }),
+                    providesTags: [{ type: 'reports', id: 'CAMPAIGNS' }],
+                }),
+                getSmsReport: builder.query<SmsReportResponse, SmsReportFilter | undefined>({
+                    query: (params = {} as SmsReportFilter) => ({
+                        url: `/reports/sms`,
+                        method: 'GET',
+                        params: formatReportParams(params),
+                    }),
+                    providesTags: [{ type: 'reports', id: 'SMS' }],
+                }),
+                getFeedbackReport: builder.query<FeedbackReportResponse, FeedbackReportFilter | undefined>({
+                    query: (params = {} as FeedbackReportFilter) => ({
+                        url: `/reports/feedback`,
+                        method: 'GET',
+                        params: formatReportParams(params),
+                    }),
+                    providesTags: [{ type: 'reports', id: 'FEEDBACK' }],
+                }),
+                getRecipientReport: builder.query<RecipientReportResponse, RecipientReportFilter | undefined>({
+                    query: (params = {} as RecipientReportFilter) => ({
+                        url: `/reports/recipients`,
+                        method: 'GET',
+                        params: formatReportParams(params),
+                    }),
+                    providesTags: [{ type: 'reports', id: 'RECIPIENTS' }],
+                }),
             }),
         });
     }
@@ -78,15 +127,23 @@ class ReportsApi extends BaseApi<any> {
 
 export const reportApi = new ReportsApi().createReportsApi();
 
-export const { 
-    useGetEnrollmentReportQuery, 
-    useGetOrderReportQuery, 
-    useGetUserReportQuery, 
+export const {
+    useGetEnrollmentReportQuery,
+    useGetOrderReportQuery,
+    useGetUserReportQuery,
     useGetPaymentReportQuery,
+    useGetCampaignReportQuery,
+    useGetSmsReportQuery,
+    useGetFeedbackReportQuery,
+    useGetRecipientReportQuery,
     useLazyGetEnrollmentReportQuery,
     useLazyGetOrderReportQuery,
     useLazyGetUserReportQuery,
     useLazyGetPaymentReportQuery,
+    useLazyGetCampaignReportQuery,
+    useLazyGetSmsReportQuery,
+    useLazyGetFeedbackReportQuery,
+    useLazyGetRecipientReportQuery,
 } = reportApi;
 
 

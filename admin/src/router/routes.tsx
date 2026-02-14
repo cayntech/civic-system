@@ -36,6 +36,14 @@ import SmsMessages from '@/pages/sms-messages';
 import SystemDashboard from '../pages/dashboard/SystemDashboard';
 import SmsDashboard from '../pages/dashboard/SmsDashboard';
 
+// Reports
+import Reports from '../pages/reports';
+import CampaignReport from '../pages/reports/CampaignReport';
+import SmsReport from '../pages/reports/SmsReport';
+import FeedbackReport from '../pages/reports/FeedbackReport';
+import RecipientReport from '../pages/reports/RecipientReport';
+import UserReport from '../pages/reports/UserReport';
+
 
 // Define route types
 export type RouteConfig = {
@@ -160,6 +168,56 @@ export const protectedRoutes: RouteConfig[] = [
         layout: 'default',
         isPublic: false,
         resource: 'Profile',
+        action: 'read',
+    },
+
+    // Reports
+    {
+        path: '/reports',
+        element: <Reports />,
+        layout: 'default',
+        isPublic: false,
+        resource: 'Report',
+        action: 'read',
+    },
+    {
+        path: '/reports/campaigns',
+        element: <CampaignReport />,
+        layout: 'default',
+        isPublic: false,
+        resource: 'Report',
+        action: 'read',
+    },
+    {
+        path: '/reports/sms',
+        element: <SmsReport />,
+        layout: 'default',
+        isPublic: false,
+        resource: 'Report',
+        action: 'read',
+    },
+    {
+        path: '/reports/feedback',
+        element: <FeedbackReport />,
+        layout: 'default',
+        isPublic: false,
+        resource: 'Report',
+        action: 'read',
+    },
+    {
+        path: '/reports/recipients',
+        element: <RecipientReport />,
+        layout: 'default',
+        isPublic: false,
+        resource: 'Report',
+        action: 'read',
+    },
+    {
+        path: '/reports/users',
+        element: <UserReport />,
+        layout: 'default',
+        isPublic: false,
+        resource: 'Report',
         action: 'read',
     },
 

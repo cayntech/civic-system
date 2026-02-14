@@ -34,6 +34,38 @@ export const sidebarMenu: MenuItem[] = [
         path: '/reports',
         resource: 'Report',
         action: 'read',
+        children: [
+            {
+                title: 'campaign_reports',
+                path: '/reports/campaigns',
+                resource: 'Report',
+                action: 'read',
+            },
+            {
+                title: 'sms_reports',
+                path: '/reports/sms',
+                resource: 'Report',
+                action: 'read',
+            },
+            {
+                title: 'feedback_reports',
+                path: '/reports/feedback',
+                resource: 'Report',
+                action: 'read',
+            },
+            {
+                title: 'recipient_reports',
+                path: '/reports/recipients',
+                resource: 'Report',
+                action: 'read',
+            },
+            {
+                title: 'user_reports',
+                path: '/reports/users',
+                resource: 'Report',
+                action: 'read',
+            },
+        ]
     },
 
     // receipts
