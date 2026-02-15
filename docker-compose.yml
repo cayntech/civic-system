@@ -14,8 +14,8 @@ services:
     build:
       context: ./admin
       dockerfile: Dockerfile
-    ports:
-      - "80:80"
+    # ports:
+    #   - "80:80"
     depends_on:
       - api
     restart: always
