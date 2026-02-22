@@ -27,10 +27,10 @@ export class SmsMessage {
     sentAt?: Date;
 
     @Prop({
-        enum: ['pending', 'sent', 'failed'],
+        enum: ['pending', 'processing', 'sent', 'failed'],
         default: 'pending',
     })
-    status: 'pending' | 'sent' | 'failed';
+    status: 'pending' | 'processing' | 'sent' | 'failed';
 
     @Prop({ default: false })
     isProcessed: boolean;

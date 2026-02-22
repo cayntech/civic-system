@@ -22,10 +22,10 @@ export class SmsDeliveryLog {
     refId?: string;
 
     @Prop({
-        enum: ['pending', 'sent', 'delivered', 'failed'],
+        enum: ['pending', 'processing', 'sent', 'delivered', 'failed'],
         default: 'pending',
     })
-    deliveryStatus: 'pending' | 'sent' | 'delivered' | 'failed';
+    deliveryStatus: 'pending' | 'processing' | 'sent' | 'delivered' | 'failed';
 
     @Prop()
     sentAt?: Date;
