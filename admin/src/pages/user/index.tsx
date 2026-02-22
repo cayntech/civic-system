@@ -78,7 +78,7 @@ const UserList = () => {
             } else {
                 result = await bulkDeleteUsers(ids).unwrap();
             }
-            toast.success(`${result.deleted_count} users deleted successfully`);
+            toast.success(`${result.deletedCount} users deleted successfully`);
 
             // If any deleted user was being viewed, close the sidebar
             if (selectedUserId) {
