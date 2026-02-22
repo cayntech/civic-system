@@ -28,15 +28,22 @@ export class SmsTaskService {
         this.logger.log('Checking for scheduled messages...');
         const now = new Date();
 
-        // Find messages scheduled for now or in the past that haven't been processed yet
-        const messages = await this.smsMessageModel.find({
-            scheduledAt: { $lte: now },
-            isProcessed: { $ne: true },
-            status: 'pending',
-            isActive: true,
-        }).exec();
+        // Process up to 10 messages at a time to keep it manageable and atomic
+        for (let i = 0; i < 10; i++) {
+            // Atomically claim one message
+            const message = await this.smsMessageModel.findOneAndUpdate(
+                {
+                    scheduledAt: { $lte: now },
+                    status: 'pending',
+                    isProcessed: { $ne: true },
+                    isActive: true,
+                },
+                { $set: { status: 'processing' } },
+                { new: true }
+            ).exec();
 
-        for (const message of messages) {
+            if (!message) break; // No more pending messages
+
             const messageId = (message._id as any).toString();
             try {
                 this.logger.log(`Processing message: ${messageId}`);
@@ -89,15 +96,20 @@ export class SmsTaskService {
     async handlePendingSms() {
         this.logger.log('Processing pending SMS deliveries...');
 
-        // Find pending logs
-        const logs = await this.smsDeliveryLogModel
-            .find({ deliveryStatus: 'pending' })
-            .populate('recipient')
-            .populate('smsMessage')
-            .limit(50) // Batch size
-            .exec();
+        // Process up to 50 logs using atomic claiming
+        for (let i = 0; i < 50; i++) {
+            // Atomically claim one pending log
+            const log = await this.smsDeliveryLogModel.findOneAndUpdate(
+                { deliveryStatus: 'pending' },
+                { $set: { deliveryStatus: 'processing' } },
+                { new: true }
+            )
+                .populate('recipient')
+                .populate('smsMessage')
+                .exec();
 
-        for (const log of logs) {
+            if (!log) break; // No more pending logs
+
             const logId = (log._id as any).toString();
             try {
                 const recipient = log.recipient as any;
@@ -105,6 +117,9 @@ export class SmsTaskService {
 
                 if (!recipient?.phoneNumber || !message?.content) {
                     this.logger.error(`Missing data for log ${logId}`);
+                    log.deliveryStatus = 'failed';
+                    log.failureReason = 'Missing recipient or message content';
+                    await log.save();
                     continue;
                 }
 
@@ -130,6 +145,11 @@ export class SmsTaskService {
                 await log.save();
             } catch (error) {
                 this.logger.error(`Failed to send log ${logId}: ${error.message}`);
+                // Revert to pending if we want to retry, or mark as failed
+                // For now, let's mark as failed to avoid infinite retry loops on crashes
+                log.deliveryStatus = 'failed';
+                log.failureReason = error.message;
+                await log.save();
             }
         }
     }
