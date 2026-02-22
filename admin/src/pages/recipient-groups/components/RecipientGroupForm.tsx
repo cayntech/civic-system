@@ -17,8 +17,15 @@ interface RecipientGroupFormProps {
     groupToEdit?: IRecipientGroup | null;
 }
 
+interface RecipientGroupFormData {
+    name: string;
+    description?: string;
+    recipients: string[];
+    isActive: boolean;
+}
+
 const RecipientGroupForm: React.FC<RecipientGroupFormProps> = ({ isOpen, setIsOpen, groupToEdit }) => {
-    const { control, handleSubmit, reset, setValue, formState: { errors } } = useForm<IRecipientGroup>({
+    const { control, handleSubmit, reset, setValue, formState: { errors } } = useForm<RecipientGroupFormData>({
         defaultValues: {
             name: '',
             description: '',
@@ -55,7 +62,7 @@ const RecipientGroupForm: React.FC<RecipientGroupFormProps> = ({ isOpen, setIsOp
         }
     }, [groupToEdit, setValue, reset, isOpen]);
 
-    const onSubmit = async (data: IRecipientGroup) => {
+    const onSubmit = async (data: RecipientGroupFormData) => {
         try {
             if (groupToEdit) {
                 await updateGroup({ id: groupToEdit._id, data }).unwrap();
