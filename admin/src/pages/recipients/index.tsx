@@ -64,7 +64,7 @@ const Recipients = () => {
             try {
                 const ids = selectedRecords.map((record) => record._id);
                 const result = await bulkDeleteRecipients(ids).unwrap();
-                toast.success(`${result.deleted_count} recipients deleted successfully`);
+                toast.success(`${result.deletedCount} recipients deleted successfully`);
                 if (selectedRecipientId) {
                     closeSidebar();
                 }

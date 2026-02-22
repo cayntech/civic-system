@@ -285,6 +285,7 @@ const UserList = () => {
                 onCloseSidebar={closeSidebar}
                 sidebarContent={<UserDetail userId={selectedUserId} />}
                 getRecordId={getRecordId}
+                idAccessor="_id"
             />
 
             <UserModal isOpen={isOpen} setIsOpen={setIsOpen} userToEdit={userToEdit} userType={userType === 'students' ? 'student' : userType === 'instructors' ? 'instructor' : 'user'} />

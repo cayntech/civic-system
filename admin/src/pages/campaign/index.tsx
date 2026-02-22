@@ -56,7 +56,7 @@ const CampaignList = () => {
             try {
                 const ids = selectedRecords.map((record) => record._id);
                 const result = await bulkDeleteCampaigns(ids).unwrap();
-                toast.success(`${result.deleted_count} campaigns deleted successfully`);
+                toast.success(`${result.deletedCount} campaigns deleted successfully`);
                 if (selectedCampaignId) {
                     closeSidebar();
                 }

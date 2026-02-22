@@ -60,7 +60,7 @@ const DataTableWithSidebar = <T,>({
     sidebarContent,
     onRowClick,
     getRecordId,
-    idAccessor = 'id',
+    idAccessor = '_id',
 }: DataTableWithSidebarProps<T>) => {
     return (
         <div className="flex transition-all duration-300 ease-in-out">

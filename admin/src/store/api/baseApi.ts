@@ -127,7 +127,7 @@ export class BaseApi<T extends { _id: string }> {
                             : [{ type: this.config.tagType, id: 'SEARCH' }],
                 }),
 
-                bulkDelete: builder.mutation<{ deleted_count: number; message: string }, ID[]>({
+                bulkDelete: builder.mutation<{ deletedCount: number; message: string }, ID[]>({
                     query: (ids) => ({
                         url: `${this.endpoint}/bulk/delete`,
                         method: 'DELETE',

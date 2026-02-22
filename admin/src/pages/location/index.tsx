@@ -56,7 +56,7 @@ const LocationList = () => {
             try {
                 const ids = selectedRecords.map((record) => record._id);
                 const result = await bulkDeleteLocations(ids).unwrap();
-                toast.success(`${result.deleted_count} locations deleted successfully`);
+                toast.success(`${result.deletedCount} locations deleted successfully`);
                 if (selectedLocationId) {
                     closeSidebar();
                 }
@@ -152,6 +152,7 @@ const LocationList = () => {
                         onClick: () => handleBulkDelete(),
                     },
                 ]}
+                idAccessor='_id'
                 buttons={
                     <button type="button" className="btn btn-primary gap-2" onClick={openCreateModal}>
                         <Plus size={16} />

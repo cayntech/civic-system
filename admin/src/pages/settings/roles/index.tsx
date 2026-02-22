@@ -92,7 +92,7 @@ const RoleList = () => {
             try {
                 const ids = deletableRecords.map((record) => record._id);
                 const res = await bulkDeleteRoles(ids).unwrap();
-                toast.success(`${res.deleted_count} roles deleted successfully`);
+                toast.success(`${res.deletedCount} roles deleted successfully`);
                 if (selectedRoleId) closeSidebar();
                 setSelectedRecords([]);
             } catch (error: any) {
@@ -254,6 +254,7 @@ const RoleList = () => {
                 onCloseSidebar={closeSidebar}
                 sidebarContent={<RoleDetail roleId={selectedRoleId} />}
                 getRecordId={getRecordId}
+                idAccessor="_id"
             />
 
             <RoleModal isOpen={isOpen} setIsOpen={setIsOpen} roleToEdit={roleToEdit} />

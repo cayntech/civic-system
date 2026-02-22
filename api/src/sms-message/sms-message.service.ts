@@ -50,9 +50,12 @@ export class SmsMessageService extends BaseService<SmsMessageDocument> {
             throw new NotFoundException(`SmsMessage with ID ${createTargetDto.smsMessage} not found`);
         }
 
-        // If targeting all, delete existing targets
+        // For this UI flow, we treat the new target as THE target for the message.
+        // To prevent duplication, we clear existing targets first.
+        await this.messageTargetModel.deleteMany({ smsMessage: createTargetDto.smsMessage });
+
+        // If targeting all, we just return after creating the new Record
         if (targetAll) {
-            await this.messageTargetModel.deleteMany({ smsMessage: createTargetDto.smsMessage });
             return this.messageTargetModel.create({
                 smsMessage: createTargetDto.smsMessage,
                 targetAll: true,

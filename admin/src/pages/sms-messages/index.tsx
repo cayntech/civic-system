@@ -74,7 +74,7 @@ const SmsMessages = () => {
             try {
                 const ids = selectedRecords.map((record) => record._id);
                 const result = await bulkDeleteMessages(ids).unwrap();
-                toast.success(`${result.deleted_count} messages deleted successfully`);
+                toast.success(`${result.deletedCount} messages deleted successfully`);
                 if (selectedId && ids.includes(selectedId)) {
                     closeSidebar();
                 }
