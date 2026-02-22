@@ -130,9 +130,9 @@ const SmsMessageForm: React.FC<SmsMessageFormProps> = ({ isOpen, setIsOpen, mess
         if (existingTargets && existingTargets.length > 0) {
             const target = existingTargets[0]; // Assuming single target set for simplicity in UI for now
             setValue('targetAll', target.targetAll);
-            setValue('locations', target.locations || []);
-            setValue('groups', target.groups || []);
-            setValue('recipients', target.recipients || []);
+            setValue('locations', (target.locations || []).map((l: any) => typeof l === 'string' ? l : l._id));
+            setValue('groups', (target.groups || []).map((g: any) => typeof g === 'string' ? g : g._id));
+            setValue('recipients', (target.recipients || []).map((r: any) => typeof r === 'string' ? r : r._id));
             setValue('onlyOptedIn', target.onlyOptedIn);
             setValue('onlyActive', target.onlyActive);
         }

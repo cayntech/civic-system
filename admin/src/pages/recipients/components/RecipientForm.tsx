@@ -124,6 +124,8 @@ const RecipientForm: React.FC<RecipientFormProps> = ({ recipientToEdit, onClose 
                                 { value: 'female', label: 'Female' },
                             ]}
                             {...field}
+                            value={field.value || ''}
+                            onBlur={field.onBlur}
                         />
                     )}
                 />
