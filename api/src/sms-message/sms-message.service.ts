@@ -116,7 +116,11 @@ export class SmsMessageService extends BaseService<SmsMessageDocument> {
     }
 
     // Recipient Resolution
-    private async buildRecipientQuery(targets: MessageTargetDocument[]): Promise<any> {
+    /**
+     * Builds a MongoDB query for recipients based on message targets.
+     * Handles both raw ObjectIds and populated documents.
+     */
+    private async buildRecipientQuery(targets: any[]): Promise<any> {
         // Check if any target has targetAll = true
         const allTarget = targets.find(t => t.targetAll);
         if (allTarget) {
@@ -135,23 +139,24 @@ export class SmsMessageService extends BaseService<SmsMessageDocument> {
         const orQueries = await Promise.all(targets.map(async target => {
             const query: any = {};
 
+            // Helper to extract ID string from target or populated object
+            const extractId = (val: any) => (val?._id || val)?.toString();
+
             // Filter by locations if provided
             if (target.locations && target.locations.length > 0) {
-                query.location = { $in: target.locations };
+                query.location = { $in: target.locations.map(extractId) };
             }
 
             // Filter by groups if provided
             let recipientIdsFromGroups: string[] = [];
             if (target.groups && target.groups.length > 0) {
-                const groupIds = target.groups.map(g => (g as any)._id?.toString() || g.toString());
+                const groupIds = target.groups.map(extractId);
                 recipientIdsFromGroups = await this.recipientGroupService.getRecipientIdsForGroups(groupIds);
             }
 
             // Filter by specific recipients or those from groups
-            const allRecipientIds = [
-                ...(target.recipients || []).map(r => (r as any)._id?.toString() || r.toString()),
-                ...recipientIdsFromGroups
-            ];
+            const targetRecipientIds = (target.recipients || []).map(extractId);
+            const allRecipientIds = [...targetRecipientIds, ...recipientIdsFromGroups];
 
             if (allRecipientIds.length > 0) {
                 query._id = { $in: [...new Set(allRecipientIds)] };
@@ -166,10 +171,7 @@ export class SmsMessageService extends BaseService<SmsMessageDocument> {
             }
 
             // If we have some constraint (location or recipients), return query
-            // Otherwise, if targets were provided but none matched, we should probably 
-            // return a query that matches nothing instead of everything.
             if (!query.location && !query._id) {
-                // No specific targets found, ensure this branch of OR matches nothing
                 return { _id: new Types.ObjectId() };
             }
 
@@ -205,25 +207,42 @@ export class SmsMessageService extends BaseService<SmsMessageDocument> {
     }
 
     async reschedule(id: string, rescheduleDto: any, user: any): Promise<SmsMessageDocument> {
-        const message = await this.smsMessageModel.findById(id).exec();
-        if (!message) {
+        const originalMessage = await this.smsMessageModel.findById(id).exec();
+        if (!originalMessage) {
             throw new NotFoundException(`SmsMessage with ID ${id} not found`);
         }
 
-        // Update the existing message instead of cloning
-        // This avoids the need to duplicate targets and keeps recipient count correct
-        message.scheduledAt = new Date(rescheduleDto.scheduledAt);
-        message.status = 'pending';
-        message.isProcessed = false;
-        message.sentAt = undefined;
-        message.failureReason = undefined;
+        // 1. Create a new message using the service's create method
+        // Use raw campaign ID string to avoid validation/type issues
+        const campaignId = (originalMessage.campaign as any)._id?.toString() || originalMessage.campaign.toString();
 
-        // Recalculate recipient count just in case targeting criteria changed 
-        // (though they shouldn't have, but resolveRecipients handles it)
-        message.recipientCount = await this.getRecipientCount(id);
+        const newMessage = await this.create({
+            campaign: campaignId,
+            content: originalMessage.content,
+            messageType: originalMessage.messageType,
+            scheduledAt: rescheduleDto.scheduledAt,
+            isActive: true, // Should be active to be picked up by worker
+        }, user);
 
-        await message.save();
-        return message;
+        // 2. Clone targets intelligenty using lean() and raw data
+        const targets = await this.messageTargetModel.find({ smsMessage: id }).lean().exec();
+
+        if (targets.length > 0) {
+            const targetsToInsert = targets.map(target => {
+                const { _id, createdAt, updatedAt, __v, ...rest } = target as any;
+                return {
+                    ...rest,
+                    smsMessage: newMessage._id
+                };
+            });
+            await this.messageTargetModel.insertMany(targetsToInsert);
+        }
+
+        // 3. Recalculate recipient count for the new message
+        newMessage.recipientCount = await this.getRecipientCount(newMessage._id as string);
+        await newMessage.save();
+
+        return newMessage;
     }
 
     // Inbound Processing
