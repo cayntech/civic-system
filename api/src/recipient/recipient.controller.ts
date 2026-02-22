@@ -6,6 +6,7 @@ import { BaseController } from '../common/controllers/base.controller';
 import { ParseQuery } from '../common/decorators/parse-query.decorator';
 import { User } from '../common/decorators/user.decorator';
 import { PaginationQueryDto, PopulateDto } from '../common/dto/pagination-query.dto';
+import { BulkDeleteDto } from '../common/dto/bulk-delete.dto';
 import { CreateRecipientDto } from './dto/create-recipient.dto';
 import { UpdateRecipientDto } from './dto/update-recipient.dto';
 import {
@@ -71,6 +72,34 @@ export class RecipientController extends BaseController<RecipientDocument> {
     @CheckPolicies(DeleteRecipientPolicy)
     async deleteMany(@Body('filter') filter: Record<string, any>) {
         return super.deleteMany(filter);
+    }
+
+    @Delete('bulk/delete')
+    @CheckPolicies(DeleteRecipientPolicy)
+    @ApiOperation({ summary: 'Delete multiple recipients' })
+    async bulkDelete(@Body() bulkDeleteDto: BulkDeleteDto) {
+        const { ids } = bulkDeleteDto;
+        const deletedIds: string[] = [];
+        const notFoundIds: string[] = [];
+
+        for (const id of ids) {
+            try {
+                await this.recipientService.delete(id);
+                deletedIds.push(id);
+            } catch (error) {
+                if (error.message?.includes('not found')) {
+                    notFoundIds.push(id);
+                } else {
+                    throw error;
+                }
+            }
+        }
+
+        return {
+            deletedCount: deletedIds.length,
+            deletedIds,
+            notFoundIds,
+        };
     }
 
     @ApiOperation({ summary: 'Toggle recipient opt-in status' })
