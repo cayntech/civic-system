@@ -10,6 +10,7 @@ import { PaginationQueryDto, PopulateDto } from '../common/dto/pagination-query.
 import { BulkDeleteDto } from '../common/dto/bulk-delete.dto';
 import { CreateSmsMessageDto } from './dto/create-sms-message.dto';
 import { UpdateSmsMessageDto } from './dto/update-sms-message.dto';
+import { RescheduleSmsMessageDto } from './dto/reschedule-sms-message.dto';
 import { CreateMessageTargetDto } from './dto/message-target.dto';
 import {
     CreateSmsMessagePolicy,
@@ -138,6 +139,17 @@ export class SmsMessageController extends BaseController<SmsMessageDocument> {
     async getRecipientCount(@Param('id') id: string) {
         const count = await this.smsMessageService.getRecipientCount(id);
         return { count };
+    }
+
+    @ApiOperation({ summary: 'Reschedule a message (updates existing message with new date)' })
+    @Post(':id/reschedule')
+    @CheckPolicies(UpdateSmsMessagePolicy)
+    async reschedule(
+        @Param('id') id: string,
+        @Body() rescheduleDto: RescheduleSmsMessageDto,
+        @User() user: any,
+    ) {
+        return this.smsMessageService.reschedule(id, rescheduleDto, user);
     }
 
     // Inbound SMS Webhook (Public endpoint - no authentication)

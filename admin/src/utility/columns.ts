@@ -1,6 +1,6 @@
 import { DataTableColumn } from 'mantine-datatable';
 import { ColumnConfig, StatusOption } from '../types/columns';
-import { Eye, Edit, Trash2, RotateCcw, Shield } from 'lucide-react';
+import { Eye, Edit, Trash2, RotateCcw, Shield, CalendarClock } from 'lucide-react';
 import React from 'react';
 import ToggleSwitch from '../components/ToggleSwitch';
 
@@ -149,6 +149,7 @@ export function createColumn<T>(config: ColumnConfig<T>): DataTableColumn<T> {
                     delete: React.createElement(Trash2, { size: 18 }),
                     restore: React.createElement(RotateCcw, { size: 18 }),
                     permissions: React.createElement(Shield, { size: 18 }),
+                    reschedule: React.createElement(CalendarClock, { size: 18 }),
                 };
 
                 const getButtonVariant = (type: string) => {
@@ -163,6 +164,8 @@ export function createColumn<T>(config: ColumnConfig<T>): DataTableColumn<T> {
                             return 'btn-outline-primary';
                         case 'permissions':
                             return 'btn-outline-warning';
+                        case 'reschedule':
+                            return 'btn-outline-info';
                         default:
                             return 'btn-outline-secondary';
                     }

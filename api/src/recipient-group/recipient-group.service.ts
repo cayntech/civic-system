@@ -48,4 +48,9 @@ export class RecipientGroupService extends BaseService<RecipientGroupDocument> {
         }
         return result;
     }
+    async getRecipientIdsForGroups(groupIds: string[]): Promise<string[]> {
+        const groups = await this.recipientGroupModel.find({ _id: { $in: groupIds } }).select('recipients').exec();
+        const recipientIds = groups.flatMap((g) => g.recipients.map((r) => r.toString()));
+        return [...new Set(recipientIds)]; // Return unique IDs
+    }
 }
