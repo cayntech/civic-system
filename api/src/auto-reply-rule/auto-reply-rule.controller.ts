@@ -6,6 +6,7 @@ import { BaseController } from '../common/controllers/base.controller';
 import { ParseQuery } from '../common/decorators/parse-query.decorator';
 import { User } from '../common/decorators/user.decorator';
 import { PaginationQueryDto, PopulateDto } from '../common/dto/pagination-query.dto';
+import { BulkDeleteDto } from '../common/dto/bulk-delete.dto';
 import { CreateAutoReplyRuleDto } from './dto/create-auto-reply-rule.dto';
 import { UpdateAutoReplyRuleDto } from './dto/update-auto-reply-rule.dto';
 import {
@@ -59,6 +60,34 @@ export class AutoReplyRuleController extends BaseController<AutoReplyRuleDocumen
     @CheckPolicies(DeleteAutoReplyRulePolicy)
     async delete(@Param('id') id: string) {
         return super.delete(id);
+    }
+
+    @Delete('bulk/delete')
+    @CheckPolicies(DeleteAutoReplyRulePolicy)
+    @ApiOperation({ summary: 'Delete multiple auto-reply rules' })
+    async bulkDelete(@Body() bulkDeleteDto: BulkDeleteDto) {
+        const { ids } = bulkDeleteDto;
+        const deletedIds: string[] = [];
+        const notFoundIds: string[] = [];
+
+        for (const id of ids) {
+            try {
+                await this.autoReplyRuleService.delete(id);
+                deletedIds.push(id);
+            } catch (error) {
+                if (error.message?.includes('not found')) {
+                    notFoundIds.push(id);
+                } else {
+                    throw error;
+                }
+            }
+        }
+
+        return {
+            deletedCount: deletedIds.length,
+            deletedIds,
+            notFoundIds,
+        };
     }
 
     @ApiOperation({ summary: 'Toggle auto-reply rule active status' })

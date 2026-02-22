@@ -1,11 +1,12 @@
-import { Controller, Get, Param, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, UseGuards } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CheckPolicies, PoliciesGuard } from '../common/casl/guards/policy.guard';
 import { ParseQuery } from '../common/decorators/parse-query.decorator';
 import { User } from '../common/decorators/user.decorator';
 import { PaginationQueryDto, PopulateDto } from '../common/dto/pagination-query.dto';
-import { ReadFeedbackResponsePolicy } from './policies/feedback-response.policy';
+import { BulkDeleteDto } from '../common/dto/bulk-delete.dto';
+import { DeleteFeedbackResponsePolicy, ReadFeedbackResponsePolicy } from './policies/feedback-response.policy';
 import { FeedbackResponseService } from './feedback-response.service';
 
 @ApiTags('Feedback Responses')
@@ -41,5 +42,33 @@ export class FeedbackResponseController {
         @ParseQuery() query: { populate?: PopulateDto[] },
     ) {
         return this.feedbackResponseService.findOne(id, query?.populate);
+    }
+
+    @Delete('bulk/delete')
+    @CheckPolicies(DeleteFeedbackResponsePolicy)
+    @ApiOperation({ summary: 'Delete multiple feedback responses' })
+    async bulkDelete(@Body() bulkDeleteDto: BulkDeleteDto) {
+        const { ids } = bulkDeleteDto;
+        const deletedIds: string[] = [];
+        const notFoundIds: string[] = [];
+
+        for (const id of ids) {
+            try {
+                await this.feedbackResponseService.delete(id);
+                deletedIds.push(id);
+            } catch (error) {
+                if (error.message?.includes('not found')) {
+                    notFoundIds.push(id);
+                } else {
+                    throw error;
+                }
+            }
+        }
+
+        return {
+            deletedCount: deletedIds.length,
+            deletedIds,
+            notFoundIds,
+        };
     }
 }

@@ -7,6 +7,7 @@ import { BaseController } from '../common/controllers/base.controller';
 import { ParseQuery } from '../common/decorators/parse-query.decorator';
 import { User } from '../common/decorators/user.decorator';
 import { PaginationQueryDto, PopulateDto } from '../common/dto/pagination-query.dto';
+import { BulkDeleteDto } from '../common/dto/bulk-delete.dto';
 import { CreateSmsMessageDto } from './dto/create-sms-message.dto';
 import { UpdateSmsMessageDto } from './dto/update-sms-message.dto';
 import { CreateMessageTargetDto } from './dto/message-target.dto';
@@ -63,6 +64,34 @@ export class SmsMessageController extends BaseController<SmsMessageDocument> {
     @CheckPolicies(DeleteSmsMessagePolicy)
     async delete(@Param('id') id: string) {
         return super.delete(id);
+    }
+
+    @Delete('bulk/delete')
+    @CheckPolicies(DeleteSmsMessagePolicy)
+    @ApiOperation({ summary: 'Delete multiple messages' })
+    async bulkDelete(@Body() bulkDeleteDto: BulkDeleteDto) {
+        const { ids } = bulkDeleteDto;
+        const deletedIds: string[] = [];
+        const notFoundIds: string[] = [];
+
+        for (const id of ids) {
+            try {
+                await this.smsMessageService.delete(id);
+                deletedIds.push(id);
+            } catch (error) {
+                if (error.message?.includes('not found')) {
+                    notFoundIds.push(id);
+                } else {
+                    throw error;
+                }
+            }
+        }
+
+        return {
+            deletedCount: deletedIds.length,
+            deletedIds,
+            notFoundIds,
+        };
     }
 
     // Target Management

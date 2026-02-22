@@ -18,6 +18,7 @@ import { BaseController } from '../common/controllers/base.controller';
 import { ParseQuery } from '../common/decorators/parse-query.decorator';
 import { User } from '../common/decorators/user.decorator';
 import { PaginationQueryDto } from '../common/dto/pagination-query.dto';
+import { BulkDeleteDto } from '../common/dto/bulk-delete.dto';
 import { CreateRoleDto } from './dto/create-role.dto';
 import { PermissionDto } from './dto/permission.dto';
 import { UpdateRolePermissionsDto } from './dto/update-role-permissions.dto';
@@ -75,6 +76,34 @@ export class RoleController extends BaseController<RoleDocument> {
   @CheckPolicies(DeleteRolePolicy)
   async deleteMany(@Body('filter') filter: Record<string, any>) {
     return super.deleteMany(filter);
+  }
+
+  @Delete('bulk/delete')
+  @CheckPolicies(DeleteRolePolicy)
+  @ApiOperation({ summary: 'Delete multiple roles' })
+  async bulkDelete(@Body() bulkDeleteDto: BulkDeleteDto) {
+    const { ids } = bulkDeleteDto;
+    const deletedIds: string[] = [];
+    const notFoundIds: string[] = [];
+
+    for (const id of ids) {
+      try {
+        await this.roleService.delete(id);
+        deletedIds.push(id);
+      } catch (error) {
+        if (error.message?.includes('not found')) {
+          notFoundIds.push(id);
+        } else {
+          throw error;
+        }
+      }
+    }
+
+    return {
+      deletedCount: deletedIds.length,
+      deletedIds,
+      notFoundIds,
+    };
   }
 
   @Get('permissions')
