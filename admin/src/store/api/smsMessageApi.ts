@@ -35,6 +35,14 @@ class SmsMessageApi extends BaseApi<ISmsMessage> {
                 getRecipientCount: builder.query<{ count: number }, string>({
                     query: (id) => `${this.endpoint}/${id}/recipients/count`,
                 }),
+                rescheduleSmsMessage: builder.mutation<ISmsMessage, { id: string, data: { scheduledAt: string } }>({
+                    query: ({ id, data }) => ({
+                        url: `${this.endpoint}/${id}/reschedule`,
+                        method: 'POST',
+                        body: data,
+                    }),
+                    invalidatesTags: [{ type: this.config.tagType, id: 'LIST' }],
+                }),
             }),
         });
     }
@@ -53,4 +61,5 @@ export const {
     useGetTargetsQuery: useGetTargetsQuery,
     useRemoveTargetMutation: useRemoveTargetMutation,
     useGetRecipientCountQuery: useGetRecipientCountQuery,
+    useRescheduleSmsMessageMutation,
 } = smsMessageApi;

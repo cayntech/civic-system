@@ -2,7 +2,7 @@ import moment from 'moment';
 import { useState, useEffect } from 'react';
 import { useDispatch } from 'react-redux';
 import { IconTrash } from '@tabler/icons-react';
-import { Plus } from 'lucide-react';
+import { Plus, CalendarClock } from 'lucide-react';
 import { toast } from 'sonner';
 import Breadcrumb from '../../components/Breadcrumb';
 import DataTableWithSidebar from '../../components/DataTableWithSidebar';
@@ -19,11 +19,14 @@ import { ColumnConfig } from '../../types/columns';
 import { setPageTitle } from '../../store/themeConfigSlice';
 import SmsMessageForm from './components/SmsMessageForm';
 import SmsMessageDetail from './components/SmsMessageDetail';
+import RescheduleModal from './components/RescheduleModal';
 
 const SmsMessages = () => {
     const dispatch = useDispatch();
     const [isOpen, setIsOpen] = useState(false);
+    const [isRescheduleOpen, setIsRescheduleOpen] = useState(false);
     const [messageToEdit, setMessageToEdit] = useState<ISmsMessage | null>(null);
+    const [messageToReschedule, setMessageToReschedule] = useState<ISmsMessage | null>(null);
     const [selectedRecords, setSelectedRecords] = useState<ISmsMessage[]>([]);
 
     useEffect(() => {
@@ -100,6 +103,11 @@ const SmsMessages = () => {
         openSidebar(message._id);
     };
 
+    const handleReschedule = (message: ISmsMessage) => {
+        setMessageToReschedule(message);
+        setIsRescheduleOpen(true);
+    };
+
     const columns: ColumnConfig<ISmsMessage>[] = [
         {
             accessor: 'content',
@@ -167,6 +175,10 @@ const SmsMessages = () => {
                     type: 'delete',
                     onClick: (record) => handleDelete(record._id),
                 },
+                {
+                    type: 'reschedule',
+                    onClick: (record) => handleReschedule(record),
+                }
             ],
         },
     ];
@@ -219,6 +231,12 @@ const SmsMessages = () => {
                 isOpen={isOpen}
                 setIsOpen={setIsOpen}
                 messageToEdit={messageToEdit}
+            />
+
+            <RescheduleModal
+                isOpen={isRescheduleOpen}
+                setIsOpen={setIsRescheduleOpen}
+                message={messageToReschedule}
             />
         </div>
     );
