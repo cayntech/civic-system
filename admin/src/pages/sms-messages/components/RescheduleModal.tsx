@@ -60,7 +60,7 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, setIsOpen, me
         >
             <form onSubmit={handleSubmit} className="space-y-4">
                 <p className="text-sm text-gray-500 dark:text-gray-400">
-                    This will update the scheduled date and status of the selected message.
+                    This will duplicate the selected message and its targets with a new scheduled date.
                 </p>
 
                 <div className="grid grid-cols-1 gap-4">

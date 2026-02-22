@@ -141,7 +141,7 @@ export class SmsMessageController extends BaseController<SmsMessageDocument> {
         return { count };
     }
 
-    @ApiOperation({ summary: 'Reschedule a message (updates existing message with new date)' })
+    @ApiOperation({ summary: 'Reschedule a message (clones message and targets)' })
     @Post(':id/reschedule')
     @CheckPolicies(UpdateSmsMessagePolicy)
     async reschedule(
