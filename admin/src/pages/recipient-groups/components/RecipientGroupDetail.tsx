@@ -3,6 +3,7 @@ import React from 'react';
 import { useGetRecipientGroupByIdQuery } from '../../../store/api/recipientGroupApi';
 import moment from 'moment';
 import UserDetailSkeleton from '../../../components/skeleton/UserDetailSkeleton';
+import { IRecipient } from '../../../types/recipient';
 
 interface RecipientGroupDetailProps {
     groupId: string | null;
@@ -10,7 +11,12 @@ interface RecipientGroupDetailProps {
 
 const RecipientGroupDetail: React.FC<RecipientGroupDetailProps> = ({ groupId }) => {
     const idString = groupId || '';
-    const { data: group, isLoading } = useGetRecipientGroupByIdQuery(idString, { skip: !idString });
+    const { data: group, isLoading } = useGetRecipientGroupByIdQuery(
+        idString
+            ? { id: idString, params: { populate: [{ path: 'recipients' }] } }
+            : '',
+        { skip: !idString }
+    );
 
     if (isLoading) {
         return <UserDetailSkeleton />;
@@ -23,6 +29,8 @@ const RecipientGroupDetail: React.FC<RecipientGroupDetailProps> = ({ groupId }) 
             </div>
         );
     }
+
+    const recipients = group.recipients as IRecipient[];
 
     return (
         <div className="space-y-6 transition-all duration-200 ease-in-out">
@@ -43,8 +51,21 @@ const RecipientGroupDetail: React.FC<RecipientGroupDetailProps> = ({ groupId }) 
             </div>
 
             <div className="border-t pt-4 mt-6">
-                <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase mb-2">Members</h4>
-                <p className="text-gray-700 dark:text-gray-300 mb-2">{group.recipients?.length || 0} Recipients</p>
+                <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase mb-2">Members ({recipients?.length || 0})</h4>
+                <div className="max-h-60 overflow-y-auto space-y-2 mt-3 pr-2 custom-scrollbar">
+                    {recipients && recipients.length > 0 ? (
+                        recipients.map((recipient) => (
+                            <div key={recipient._id} className="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-800 rounded-md border border-gray-100 dark:border-gray-700">
+                                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{recipient.phoneNumber}</span>
+                                <span className={`text-[10px] px-1.5 py-0.5 rounded capitalize ${recipient.gender === 'male' ? 'bg-blue-100 text-blue-600' : recipient.gender === 'female' ? 'bg-pink-100 text-pink-600' : 'bg-gray-100 text-gray-600'}`}>
+                                    {recipient.gender || 'N/A'}
+                                </span>
+                            </div>
+                        ))
+                    ) : (
+                        <p className="text-sm text-gray-500 italic">No recipients in this group</p>
+                    )}
+                </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4 border-t pt-4">
@@ -56,11 +77,6 @@ const RecipientGroupDetail: React.FC<RecipientGroupDetailProps> = ({ groupId }) 
                     <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase mb-2">Updated At</h4>
                     <p className="text-gray-700 dark:text-gray-300">{group.updatedAt ? moment(group.updatedAt).format('MM/DD/YYYY') : '-'}</p>
                 </div>
-            </div>
-
-            <div className="border-t pt-4 mt-6">
-                <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase mb-2">ID</h4>
-                <p className="text-gray-700 dark:text-gray-300">{group._id}</p>
             </div>
         </div>
     );

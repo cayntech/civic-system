@@ -17,6 +17,7 @@ interface RecipientFormProps {
 const recipientSchema = z.object({
     phoneNumber: z.string().min(1, 'Phone number is required'),
     languageCode: z.string().min(1, 'Language code is required'),
+    gender: z.string().optional(),
     optInStatus: z.coerce.boolean(),
     isActive: z.coerce.boolean(),
 });
@@ -36,6 +37,7 @@ const RecipientForm: React.FC<RecipientFormProps> = ({ recipientToEdit, onClose 
         defaultValues: {
             phoneNumber: '',
             languageCode: 'so', // Defaulting to Somali as seen in previous snippet or just generic 'en'
+            gender: '',
             optInStatus: true,
             isActive: true,
         },
@@ -49,6 +51,7 @@ const RecipientForm: React.FC<RecipientFormProps> = ({ recipientToEdit, onClose 
             reset({
                 phoneNumber: recipientToEdit.phoneNumber,
                 languageCode: recipientToEdit.languageCode,
+                gender: recipientToEdit.gender || '',
                 optInStatus: recipientToEdit.optInStatus,
                 isActive: recipientToEdit.isActive,
             });
@@ -101,6 +104,25 @@ const RecipientForm: React.FC<RecipientFormProps> = ({ recipientToEdit, onClose 
                             error={errors.languageCode?.message}
                             placeholder="e.g. en, so"
                             disabled={isSubmitting}
+                            {...field}
+                        />
+                    )}
+                />
+
+                <Controller
+                    name="gender"
+                    control={control}
+                    render={({ field }) => (
+                        <FormSelect
+                            id="gender"
+                            label="Gender"
+                            error={errors.gender?.message}
+                            disabled={isSubmitting}
+                            options={[
+                                { value: '', label: 'Select Gender' },
+                                { value: 'male', label: 'Male' },
+                                { value: 'female', label: 'Female' },
+                            ]}
                             {...field}
                         />
                     )}

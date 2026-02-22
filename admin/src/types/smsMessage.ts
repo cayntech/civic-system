@@ -1,3 +1,7 @@
+import { ILocation } from "./location";
+import { IRecipientGroup } from "./recipientGroup";
+import { IRecipient } from "./recipient";
+
 export enum SmsMessageType {
     EDUCATION = 'education',
     REMINDER = 'reminder',
@@ -24,9 +28,9 @@ export interface ISmsMessage {
 export interface IMessageTarget {
     _id: string;
     smsMessage: string;
-    locations: string[]; // IDs
-    groups: string[]; // IDs
-    recipients: string[]; // IDs
+    locations: string[] | ILocation[]; // IDs or populated
+    groups: string[] | IRecipientGroup[]; // IDs or populated
+    recipients: string[] | IRecipient[]; // IDs or populated
     onlyOptedIn: boolean;
     onlyActive: boolean;
     targetAll: boolean;

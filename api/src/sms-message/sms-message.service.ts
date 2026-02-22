@@ -96,7 +96,12 @@ export class SmsMessageService extends BaseService<SmsMessageDocument> {
     }
 
     async getTargets(messageId: string): Promise<MessageTargetDocument[]> {
-        return this.messageTargetModel.find({ smsMessage: messageId }).exec();
+        return this.messageTargetModel
+            .find({ smsMessage: messageId })
+            .populate('locations')
+            .populate('groups')
+            .populate('recipients')
+            .exec();
     }
 
     async removeTarget(targetId: string): Promise<MessageTargetDocument> {

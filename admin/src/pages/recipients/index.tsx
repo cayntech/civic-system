@@ -103,6 +103,13 @@ const Recipients = () => {
             sortable: true,
         },
         {
+            accessor: 'gender',
+            title: 'Gender',
+            type: 'text',
+            sortable: true,
+            render: ({ gender }) => <div className="capitalize">{gender || '-'}</div>,
+        },
+        {
             accessor: 'optInStatus',
             title: 'Opt In Status',
             type: 'status',

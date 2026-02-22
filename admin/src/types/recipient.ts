@@ -5,6 +5,7 @@ export interface IRecipient {
     optInStatus: boolean;
     isActive: boolean;
     groupIds?: string[];
+    gender?: string;
     createdAt: string;
     updatedAt: string;
   };

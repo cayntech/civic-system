@@ -19,11 +19,14 @@ interface SmsMessageFormProps {
     messageToEdit?: ISmsMessage | null;
 }
 
+import FormTimePicker from '../../../components/form/FormTimePicker';
+
 export interface SmsMessageFormData {
     campaign: string;
     content: string;
     messageType: SmsMessageType;
-    scheduledAt: string;
+    scheduleDate: string;
+    scheduleTime: string;
     isActive: boolean;
     targetAll: boolean;
     locations: string[];
@@ -42,7 +45,8 @@ const SmsMessageForm: React.FC<SmsMessageFormProps> = ({ isOpen, setIsOpen, mess
             campaign: '',
             content: '',
             messageType: SmsMessageType.EDUCATION,
-            scheduledAt: '',
+            scheduleDate: '',
+            scheduleTime: '',
             isActive: true,
             // Targets
             targetAll: false,
@@ -80,7 +84,25 @@ const SmsMessageForm: React.FC<SmsMessageFormProps> = ({ isOpen, setIsOpen, mess
             setValue('campaign', typeof messageToEdit.campaign === 'object' ? messageToEdit.campaign._id : messageToEdit.campaign);
             setValue('content', messageToEdit.content);
             setValue('messageType', messageToEdit.messageType);
-            setValue('scheduledAt', messageToEdit.scheduledAt ? messageToEdit.scheduledAt.split('T')[0] : '');
+
+            if (messageToEdit.scheduledAt) {
+                // Parse ISO or custom format: "2026-02-14T08:25:00.00+03:00" or ISO
+                const dt = new Date(messageToEdit.scheduledAt);
+                if (!isNaN(dt.getTime())) {
+                    const y = dt.getFullYear();
+                    const m = String(dt.getMonth() + 1).padStart(2, '0');
+                    const d = String(dt.getDate()).padStart(2, '0');
+                    const hh = String(dt.getHours()).padStart(2, '0');
+                    const mm = String(dt.getMinutes()).padStart(2, '0');
+
+                    setValue('scheduleDate', `${y}-${m}-${d}`);
+                    setValue('scheduleTime', `${hh}:${mm}`);
+                }
+            } else {
+                setValue('scheduleDate', '');
+                setValue('scheduleTime', '');
+            }
+
             setValue('isActive', messageToEdit.isActive);
             setCreatedMessageId(messageToEdit._id);
         } else {
@@ -88,7 +110,8 @@ const SmsMessageForm: React.FC<SmsMessageFormProps> = ({ isOpen, setIsOpen, mess
                 campaign: '',
                 content: '',
                 messageType: SmsMessageType.EDUCATION,
-                scheduledAt: '',
+                scheduleDate: '',
+                scheduleTime: '',
                 isActive: true,
                 targetAll: false,
                 locations: [],
@@ -122,9 +145,16 @@ const SmsMessageForm: React.FC<SmsMessageFormProps> = ({ isOpen, setIsOpen, mess
         reset();
     }
 
+    const formatScheduledAt = (date: string, time: string) => {
+        if (!date || !time) return undefined;
+        // Target format: "2026-02-14T08:25:00.00+03:00"
+        return `${date}T${time}:00.00+03:00`;
+    };
+
     const onSubmit = async (data: any) => {
         try {
             let messageId = createdMessageId;
+            const scheduledAt = formatScheduledAt(data.scheduleDate, data.scheduleTime);
 
             // Step 1: Create or Update Message
             if (!messageId) {
@@ -132,7 +162,7 @@ const SmsMessageForm: React.FC<SmsMessageFormProps> = ({ isOpen, setIsOpen, mess
                     campaign: data.campaign,
                     content: data.content,
                     messageType: data.messageType,
-                    scheduledAt: data.scheduledAt ? new Date(data.scheduledAt).toISOString() : undefined,
+                    scheduledAt,
                     isActive: data.isActive
                 };
 
@@ -150,7 +180,7 @@ const SmsMessageForm: React.FC<SmsMessageFormProps> = ({ isOpen, setIsOpen, mess
                         campaign: data.campaign,
                         content: data.content,
                         messageType: data.messageType,
-                        scheduledAt: data.scheduledAt ? new Date(data.scheduledAt).toISOString() : undefined,
+                        scheduledAt,
                         isActive: data.isActive
                     };
                     await updateMessage({ id: messageId, data: messagePayload }).unwrap();
@@ -200,12 +230,13 @@ const SmsMessageForm: React.FC<SmsMessageFormProps> = ({ isOpen, setIsOpen, mess
         }
 
         try {
+            const scheduledAt = formatScheduledAt(values.scheduleDate, values.scheduleTime);
             if (!createdMessageId) {
                 const messagePayload = {
                     campaign: values.campaign,
                     content: values.content,
                     messageType: values.messageType,
-                    scheduledAt: values.scheduledAt ? new Date(values.scheduledAt).toISOString() : undefined,
+                    scheduledAt,
                     isActive: values.isActive
                 };
                 const result = await createMessage(messagePayload).unwrap();
@@ -217,7 +248,7 @@ const SmsMessageForm: React.FC<SmsMessageFormProps> = ({ isOpen, setIsOpen, mess
                     campaign: values.campaign,
                     content: values.content,
                     messageType: values.messageType,
-                    scheduledAt: values.scheduledAt ? new Date(values.scheduledAt).toISOString() : undefined,
+                    scheduledAt,
                     isActive: values.isActive
                 };
                 await updateMessage({ id: createdMessageId, data: messagePayload }).unwrap();
@@ -295,6 +326,49 @@ const SmsMessageForm: React.FC<SmsMessageFormProps> = ({ isOpen, setIsOpen, mess
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <Controller
+                                name="scheduleDate"
+                                control={control}
+                                render={({ field }) => (
+                                    <FormDatePicker
+                                        id="scheduleDate"
+                                        label="Schedule Date (Optional)"
+                                        value={field.value}
+                                        onChange={(date) => {
+                                            const d = Array.isArray(date) ? date[0] : date;
+                                            if (d) {
+                                                const year = d.getFullYear();
+                                                const month = String(d.getMonth() + 1).padStart(2, '0');
+                                                const day = String(d.getDate()).padStart(2, '0');
+                                                field.onChange(`${year}-${month}-${day}`);
+                                            } else {
+                                                field.onChange('');
+                                            }
+                                        }}
+                                        options={{
+                                            enableTime: false,
+                                            dateFormat: 'Y-m-d',
+                                            minDate: 'today'
+                                        }}
+                                    />
+                                )}
+                            />
+
+                            <Controller
+                                name="scheduleTime"
+                                control={control}
+                                render={({ field }) => (
+                                    <FormTimePicker
+                                        id="scheduleTime"
+                                        label="Schedule Time"
+                                        value={field.value}
+                                        onChange={field.onChange}
+                                    />
+                                )}
+                            />
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <Controller
                                 name="messageType"
                                 control={control}
                                 rules={{ required: 'Type is required' }}
@@ -310,43 +384,19 @@ const SmsMessageForm: React.FC<SmsMessageFormProps> = ({ isOpen, setIsOpen, mess
                             />
 
                             <Controller
-                                name="scheduledAt"
+                                name="isActive"
                                 control={control}
                                 render={({ field }) => (
-                                    <FormDatePicker
-                                        id="scheduledAt"
-                                        label="Schedule Date (Optional)"
-                                        value={field.value ? new Date(field.value) : undefined}
-                                        onChange={(date) => {
-                                            // date is Date[] or Date depending on config, wrapper usually gives single Date or array
-                                            // Assuming wrapper gives array or single. 
-                                            // Standard flatpickr wrapper gives array.
-                                            const d = Array.isArray(date) ? date[0] : date;
-                                            field.onChange(d ? d.toISOString() : '');
-                                        }}
-                                        options={{
-                                            enableTime: true,
-                                            dateFormat: 'Y-m-d H:i',
-                                            minDate: 'today'
-                                        }}
+                                    <FormSwitch
+                                        id="isActive"
+                                        label="Active Status"
+                                        checked={field.value}
+                                        onChange={field.onChange}
+                                        onBlur={field.onBlur}
                                     />
                                 )}
                             />
                         </div>
-
-                        <Controller
-                            name="isActive"
-                            control={control}
-                            render={({ field }) => (
-                                <FormSwitch
-                                    id="isActive"
-                                    label="Active Status"
-                                    checked={field.value}
-                                    onChange={field.onChange}
-                                    onBlur={field.onBlur}
-                                />
-                            )}
-                        />
                     </div>
                 )}
 
