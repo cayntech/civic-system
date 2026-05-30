@@ -37,7 +37,7 @@ export class SmsTaskService {
                     scheduledAt: { $lte: now },
                 },
                 { $set: { status: TriggerStatus.PROCESSING } },
-                { new: true },
+                { new: true, sort: { scheduledAt: 1 } },
             ).exec();
 
             if (!trigger) break; // No more due triggers
