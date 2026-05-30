@@ -168,23 +168,15 @@ const SmsMessageForm: React.FC<SmsMessageFormProps> = ({ isOpen, setIsOpen, mess
 
                 const result = await createMessage(messagePayload).unwrap();
                 messageId = result._id;
-                setCreatedMessageId(messageId);
-                // If success, move to next step if not already there, but we are submitting everything at once for user convenience
-                // Actually, we should probably auto-advance or handle it in one go if UI permits.
-                // But since we want to allow "Next" flow, let's see.
-                // If we are in Step 1 and user clicked Next (handled separately), we wouldn't be here.
-                // This onSubmit is final submission.
-            } else {
-                if (messageToEdit) {
-                    const messagePayload = {
-                        campaign: data.campaign,
-                        content: data.content,
-                        messageType: data.messageType,
-                        scheduledAt,
-                        isActive: data.isActive
-                    };
-                    await updateMessage({ id: messageId, data: messagePayload }).unwrap();
-                }
+            } else if (messageToEdit) {
+                const messagePayload = {
+                    campaign: data.campaign,
+                    content: data.content,
+                    messageType: data.messageType,
+                    scheduledAt,
+                    isActive: data.isActive
+                };
+                await updateMessage({ id: messageId, data: messagePayload }).unwrap();
             }
 
             // Step 2: Add Target
@@ -219,44 +211,18 @@ const SmsMessageForm: React.FC<SmsMessageFormProps> = ({ isOpen, setIsOpen, mess
         }
     };
 
-    const handleNext = async () => {
-        // Trigger validation for first step fields
-        // We can just basic validate here or accept partial data if we want to save draft.
-        // Let's safe draft (create message) then move to step 2.
+    const validateStep1 = () => {
         const values = watch();
         if (!values.campaign || !values.content || !values.messageType) {
             toast.error('Please fill in all required fields (Campaign, Content, Type)');
-            return;
+            return false;
         }
+        return true;
+    };
 
-        try {
-            const scheduledAt = formatScheduledAt(values.scheduleDate, values.scheduleTime);
-            if (!createdMessageId) {
-                const messagePayload = {
-                    campaign: values.campaign,
-                    content: values.content,
-                    messageType: values.messageType,
-                    scheduledAt,
-                    isActive: values.isActive
-                };
-                const result = await createMessage(messagePayload).unwrap();
-                setCreatedMessageId(result._id);
-                toast.success('Draft message created. Please configure targeting.');
-            } else {
-                // Update existing draft
-                const messagePayload = {
-                    campaign: values.campaign,
-                    content: values.content,
-                    messageType: values.messageType,
-                    scheduledAt,
-                    isActive: values.isActive
-                };
-                await updateMessage({ id: createdMessageId, data: messagePayload }).unwrap();
-            }
-            setStep(2);
-        } catch (error: any) {
-            toast.error(error?.data?.message || 'Failed to save draft');
-        }
+    const handleNext = () => {
+        if (!validateStep1()) return;
+        setStep(2);
     };
 
     return (
@@ -280,8 +246,9 @@ const SmsMessageForm: React.FC<SmsMessageFormProps> = ({ isOpen, setIsOpen, mess
                     <button
                         type="button"
                         className={`py-2 px-4 btn btn-outline shadow-none font-medium text-sm transition-colors duration-200 ${step === 2 ? 'btn-primary text-white' : 'bg-transparent text-gray-500 hover:bg-gray-100'}`}
-                        onClick={() => createdMessageId ? setStep(2) : toast.error('Please save message details first')}
-                        disabled={!createdMessageId}
+                        onClick={() => {
+                            if (validateStep1()) setStep(2);
+                        }}
                     >
                         2. Targeting
                     </button>
@@ -421,9 +388,8 @@ const SmsMessageForm: React.FC<SmsMessageFormProps> = ({ isOpen, setIsOpen, mess
                             type="button"
                             className="btn btn-primary"
                             onClick={handleNext}
-                            disabled={isCreating || isUpdating}
                         >
-                            {isCreating || isUpdating ? 'Saving...' : 'Next: Targeting'}
+                            Next: Targeting
                         </button>
                     ) : (
                         <div className="flex gap-2">
@@ -437,9 +403,9 @@ const SmsMessageForm: React.FC<SmsMessageFormProps> = ({ isOpen, setIsOpen, mess
                             <button
                                 type="submit"
                                 className="btn btn-primary"
-                                disabled={isAddingTarget}
+                                disabled={isCreating || isUpdating || isAddingTarget}
                             >
-                                {isAddingTarget ? 'Saving...' : 'Save & Schedule'}
+                                {isCreating || isUpdating || isAddingTarget ? 'Saving...' : 'Save & Schedule'}
                             </button>
                         </div>
                     )}
