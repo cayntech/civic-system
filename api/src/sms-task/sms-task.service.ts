@@ -132,8 +132,10 @@ export class SmsTaskService {
      */
     @Cron(CronExpression.EVERY_MINUTE)
     async handleTriggerReconciliation() {
+        const cutoff = new Date(Date.now() - 30_000);
+
         const triggers = await this.messageTriggerModel
-            .find({ status: TriggerStatus.PROCESSING })
+            .find({ status: TriggerStatus.PROCESSING, updatedAt: { $lte: cutoff } })
             .limit(50)
             .exec();
 
