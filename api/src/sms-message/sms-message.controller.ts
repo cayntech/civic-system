@@ -10,8 +10,13 @@ import { PaginationQueryDto, PopulateDto } from '../common/dto/pagination-query.
 import { BulkDeleteDto } from '../common/dto/bulk-delete.dto';
 import { CreateSmsMessageDto } from './dto/create-sms-message.dto';
 import { UpdateSmsMessageDto } from './dto/update-sms-message.dto';
-import { RescheduleSmsMessageDto } from './dto/reschedule-sms-message.dto';
 import { CreateMessageTargetDto } from './dto/message-target.dto';
+import { TriggerSingleDto } from './dto/trigger-single.dto';
+import { TriggerBulkDto } from './dto/trigger-bulk.dto';
+import { TriggerMultipleMessagesDto } from './dto/trigger-multiple-messages.dto';
+import { ScheduleMultipleMessagesDto } from './dto/schedule-multiple-messages.dto';
+import { ScheduleMessageDto } from './dto/schedule-message.dto';
+import { RecipientSelectionDto } from './dto/recipient-selection.dto';
 import {
     CreateSmsMessagePolicy,
     DeleteSmsMessagePolicy,
@@ -43,6 +48,31 @@ export class SmsMessageController extends BaseController<SmsMessageDocument> {
         return super.findAll(query, user);
     }
 
+    // Trigger listings (declared before ':id' so the literal path takes precedence)
+    @ApiOperation({ summary: 'List all message triggers' })
+    @Get('triggers')
+    @CheckPolicies(ReadSmsMessagePolicy)
+    async getTriggers(@ParseQuery() query: PaginationQueryDto) {
+        return this.smsMessageService.getTriggers(query);
+    }
+
+    @ApiOperation({ summary: 'Get a single trigger with its message' })
+    @Get('triggers/:triggerId')
+    @CheckPolicies(ReadSmsMessagePolicy)
+    async getTrigger(@Param('triggerId') triggerId: string) {
+        return this.smsMessageService.getTrigger(triggerId);
+    }
+
+    @ApiOperation({ summary: 'Get per-recipient delivery logs for a trigger' })
+    @Get('triggers/:triggerId/logs')
+    @CheckPolicies(ReadSmsMessagePolicy)
+    async getTriggerLogs(
+        @Param('triggerId') triggerId: string,
+        @ParseQuery() query: PaginationQueryDto,
+    ) {
+        return this.smsMessageService.getTriggerLogs(triggerId, query);
+    }
+
     @Get(':id')
     @CheckPolicies(ReadSmsMessagePolicy)
     async findOne(
@@ -50,6 +80,16 @@ export class SmsMessageController extends BaseController<SmsMessageDocument> {
         @ParseQuery() query: { populate?: PopulateDto[] },
     ) {
         return super.findOne(id, query);
+    }
+
+    @ApiOperation({ summary: 'List triggers for a specific message' })
+    @Get(':id/triggers')
+    @CheckPolicies(ReadSmsMessagePolicy)
+    async getMessageTriggers(
+        @Param('id') id: string,
+        @ParseQuery() query: PaginationQueryDto,
+    ) {
+        return this.smsMessageService.getTriggersByMessage(id, query);
     }
 
     @Patch(':id')
@@ -65,6 +105,34 @@ export class SmsMessageController extends BaseController<SmsMessageDocument> {
     @CheckPolicies(DeleteSmsMessagePolicy)
     async delete(@Param('id') id: string) {
         return super.delete(id);
+    }
+
+    @Post('bulk/trigger')
+    @CheckPolicies(UpdateSmsMessagePolicy)
+    @ApiOperation({ summary: 'Trigger multiple saved messages with the same recipient selection' })
+    async triggerMultiple(
+        @Body() dto: TriggerMultipleMessagesDto,
+        @User() user: any,
+    ) {
+        const { messageIds, recipientId, ...selection } = dto;
+        return this.smsMessageService.triggerMultipleMessages(messageIds, selection, user, recipientId);
+    }
+
+    @Post('bulk/schedule')
+    @CheckPolicies(UpdateSmsMessagePolicy)
+    @ApiOperation({ summary: 'Schedule multiple saved messages for the same time and recipient selection' })
+    async scheduleMultiple(
+        @Body() dto: ScheduleMultipleMessagesDto,
+        @User() user: any,
+    ) {
+        const { messageIds, scheduledAt, recipientId, ...selection } = dto;
+        return this.smsMessageService.scheduleMultipleMessages(
+            messageIds,
+            scheduledAt,
+            selection,
+            user,
+            recipientId,
+        );
     }
 
     @Delete('bulk/delete')
@@ -141,15 +209,48 @@ export class SmsMessageController extends BaseController<SmsMessageDocument> {
         return { count };
     }
 
-    @ApiOperation({ summary: 'Reschedule a message (clones message and targets)' })
-    @Post(':id/reschedule')
-    @CheckPolicies(UpdateSmsMessagePolicy)
-    async reschedule(
+    // Triggering & Scheduling
+    @ApiOperation({ summary: 'Estimate the recipients a selection would reach' })
+    @Post(':id/recipients/preview')
+    @CheckPolicies(ReadSmsMessagePolicy)
+    async previewRecipients(
         @Param('id') id: string,
-        @Body() rescheduleDto: RescheduleSmsMessageDto,
+        @Body() selection: RecipientSelectionDto,
+    ) {
+        return this.smsMessageService.previewRecipients(id, selection);
+    }
+
+    @ApiOperation({ summary: 'Trigger a saved message to a single recipient' })
+    @Post(':id/trigger-single')
+    @CheckPolicies(UpdateSmsMessagePolicy)
+    async triggerSingle(
+        @Param('id') id: string,
+        @Body() dto: TriggerSingleDto,
         @User() user: any,
     ) {
-        return this.smsMessageService.reschedule(id, rescheduleDto, user);
+        return this.smsMessageService.triggerSingle(id, dto.recipientId, user);
+    }
+
+    @ApiOperation({ summary: 'Trigger a saved message to multiple recipients' })
+    @Post(':id/trigger-bulk')
+    @CheckPolicies(UpdateSmsMessagePolicy)
+    async triggerBulk(
+        @Param('id') id: string,
+        @Body() dto: TriggerBulkDto,
+        @User() user: any,
+    ) {
+        return this.smsMessageService.triggerBulk(id, dto, user);
+    }
+
+    @ApiOperation({ summary: 'Schedule a saved message to be sent later' })
+    @Post(':id/schedule')
+    @CheckPolicies(UpdateSmsMessagePolicy)
+    async schedule(
+        @Param('id') id: string,
+        @Body() dto: ScheduleMessageDto,
+        @User() user: any,
+    ) {
+        return this.smsMessageService.schedule(id, dto, user);
     }
 
     // Inbound SMS Webhook (Public endpoint - no authentication)

@@ -1,6 +1,6 @@
 export type ColumnType = 'text' | 'number' | 'date' | 'boolean' | 'custom' | 'actions' | 'status' | 'toggle';
 
-export type ActionType = 'view' | 'edit' | 'delete' | 'restore' | 'permissions' | 'cancel' | 'suspend' | 'reschedule';
+export type ActionType = 'view' | 'edit' | 'delete' | 'restore' | 'permissions' | 'cancel' | 'suspend' | 'reschedule' | 'trigger' | 'schedule';
 
 export interface ActionConfig<T = any> {
     type: ActionType;

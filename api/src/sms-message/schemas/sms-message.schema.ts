@@ -3,6 +3,7 @@ import { Document, Types } from 'mongoose';
 import mongoosePaginate from 'mongoose-paginate-v2';
 
 import { SmsMessageType } from '../enums/sms-message-type.enum';
+import { SmsMessageStatus } from '../enums/sms-message-status.enum';
 
 export type SmsMessageDocument = SmsMessage & Document;
 
@@ -10,6 +11,9 @@ export type SmsMessageDocument = SmsMessage & Document;
 export class SmsMessage {
     @Prop({ type: Types.ObjectId, ref: 'Campaign', required: true })
     campaign: Types.ObjectId;
+
+    @Prop({ required: true, trim: true })
+    title: string;
 
     @Prop({ required: true, trim: true })
     content: string;
@@ -20,26 +24,17 @@ export class SmsMessage {
     })
     messageType: SmsMessageType;
 
-    @Prop()
-    scheduledAt?: Date;
-
-    @Prop()
-    sentAt?: Date;
+    @Prop({ required: true, default: 'so', trim: true })
+    languageCode: string;
 
     @Prop({
-        enum: ['pending', 'processing', 'sent', 'failed'],
-        default: 'pending',
+        enum: SmsMessageStatus,
+        default: SmsMessageStatus.DRAFT,
     })
-    status: 'pending' | 'processing' | 'sent' | 'failed';
+    status: SmsMessageStatus;
 
-    @Prop({ default: false })
-    isProcessed: boolean;
-
-    @Prop({ default: 0 })
-    recipientCount: number;
-
-    @Prop()
-    failureReason?: string;
+    @Prop({ type: Types.ObjectId, ref: 'User' })
+    createdBy?: Types.ObjectId;
 
     @Prop({ default: true })
     isActive: boolean;

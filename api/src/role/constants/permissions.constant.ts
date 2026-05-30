@@ -61,4 +61,7 @@ export const AVAILABLE_PERMISSIONS: Permission[] = [
 
   // Campaign - full CRUD
   ...createFullCrudPermissions('Campaign'),
+
+  // SmsMessage - full CRUD (also gates triggering & scheduling via Update)
+  ...createFullCrudPermissions('SmsMessage'),
 ];

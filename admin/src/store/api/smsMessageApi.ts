@@ -1,5 +1,16 @@
 import { BaseApi } from "./baseApi";
-import { ISmsMessage, IMessageTarget } from "@/types/smsMessage";
+import {
+    ISmsMessage,
+    IMessageTarget,
+    IMessageTrigger,
+    IRecipientSelection,
+    ITriggerSummary,
+    IMultiTriggerSummary,
+    IMultiScheduleSummary,
+    IRecipientPreview,
+    ISmsDeliveryLog,
+} from "@/types/smsMessage";
+import { IApiResponse, IQueryParams } from "@/types/api";
 
 class SmsMessageApi extends BaseApi<ISmsMessage> {
     constructor() {
@@ -35,13 +46,83 @@ class SmsMessageApi extends BaseApi<ISmsMessage> {
                 getRecipientCount: builder.query<{ count: number }, string>({
                     query: (id) => `${this.endpoint}/${id}/recipients/count`,
                 }),
-                rescheduleSmsMessage: builder.mutation<ISmsMessage, { id: string, data: { scheduledAt: string } }>({
+                previewRecipients: builder.mutation<IRecipientPreview, { id: string; data: IRecipientSelection }>({
                     query: ({ id, data }) => ({
-                        url: `${this.endpoint}/${id}/reschedule`,
+                        url: `${this.endpoint}/${id}/recipients/preview`,
                         method: 'POST',
                         body: data,
                     }),
-                    invalidatesTags: [{ type: this.config.tagType, id: 'LIST' }],
+                }),
+                triggerSingleMessage: builder.mutation<ITriggerSummary, { id: string; recipientId: string }>({
+                    query: ({ id, recipientId }) => ({
+                        url: `${this.endpoint}/${id}/trigger-single`,
+                        method: 'POST',
+                        body: { recipientId },
+                    }),
+                    invalidatesTags: [{ type: this.config.tagType, id: 'LIST' }, { type: this.config.tagType, id: 'TRIGGERS' }],
+                }),
+                triggerBulkMessage: builder.mutation<ITriggerSummary, { id: string; data: IRecipientSelection }>({
+                    query: ({ id, data }) => ({
+                        url: `${this.endpoint}/${id}/trigger-bulk`,
+                        method: 'POST',
+                        body: data,
+                    }),
+                    invalidatesTags: [{ type: this.config.tagType, id: 'LIST' }, { type: this.config.tagType, id: 'TRIGGERS' }],
+                }),
+                triggerMultipleMessages: builder.mutation<
+                    IMultiTriggerSummary,
+                    { messageIds: string[]; recipientId?: string; data: IRecipientSelection }
+                >({
+                    query: ({ messageIds, recipientId, data }) => ({
+                        url: `${this.endpoint}/bulk/trigger`,
+                        method: 'POST',
+                        body: { messageIds, recipientId, ...data },
+                    }),
+                    invalidatesTags: [{ type: this.config.tagType, id: 'LIST' }, { type: this.config.tagType, id: 'TRIGGERS' }],
+                }),
+                scheduleMessage: builder.mutation<IMessageTrigger, { id: string; data: IRecipientSelection & { scheduledAt: string } }>({
+                    query: ({ id, data }) => ({
+                        url: `${this.endpoint}/${id}/schedule`,
+                        method: 'POST',
+                        body: data,
+                    }),
+                    invalidatesTags: [{ type: this.config.tagType, id: 'LIST' }, { type: this.config.tagType, id: 'TRIGGERS' }],
+                }),
+                scheduleMultipleMessages: builder.mutation<
+                    IMultiScheduleSummary,
+                    { messageIds: string[]; scheduledAt: string; recipientId?: string; data: IRecipientSelection }
+                >({
+                    query: ({ messageIds, scheduledAt, recipientId, data }) => ({
+                        url: `${this.endpoint}/bulk/schedule`,
+                        method: 'POST',
+                        body: { messageIds, scheduledAt, recipientId, ...data },
+                    }),
+                    invalidatesTags: [{ type: this.config.tagType, id: 'LIST' }, { type: this.config.tagType, id: 'TRIGGERS' }],
+                }),
+                getMessageTriggers: builder.query<IApiResponse<IMessageTrigger>, IQueryParams>({
+                    query: (params) => ({
+                        url: `${this.endpoint}/triggers`,
+                        params,
+                    }),
+                    providesTags: [{ type: this.config.tagType, id: 'TRIGGERS' }],
+                }),
+                getTriggersByMessage: builder.query<IApiResponse<IMessageTrigger>, { id: string; params?: IQueryParams }>({
+                    query: ({ id, params }) => ({
+                        url: `${this.endpoint}/${id}/triggers`,
+                        params,
+                    }),
+                    providesTags: [{ type: this.config.tagType, id: 'TRIGGERS' }],
+                }),
+                getTriggerById: builder.query<IMessageTrigger, string>({
+                    query: (triggerId) => `${this.endpoint}/triggers/${triggerId}`,
+                    providesTags: (result, error, triggerId) => [{ type: this.config.tagType, id: `TRIGGER_${triggerId}` }],
+                }),
+                getTriggerLogs: builder.query<IApiResponse<ISmsDeliveryLog>, { triggerId: string; params?: IQueryParams }>({
+                    query: ({ triggerId, params }) => ({
+                        url: `${this.endpoint}/triggers/${triggerId}/logs`,
+                        params,
+                    }),
+                    providesTags: (result, error, { triggerId }) => [{ type: this.config.tagType, id: `LOGS_${triggerId}` }],
                 }),
             }),
         });
@@ -61,5 +142,14 @@ export const {
     useGetTargetsQuery: useGetTargetsQuery,
     useRemoveTargetMutation: useRemoveTargetMutation,
     useGetRecipientCountQuery: useGetRecipientCountQuery,
-    useRescheduleSmsMessageMutation,
+    usePreviewRecipientsMutation,
+    useTriggerSingleMessageMutation,
+    useTriggerBulkMessageMutation,
+    useTriggerMultipleMessagesMutation,
+    useScheduleMessageMutation,
+    useScheduleMultipleMessagesMutation,
+    useGetMessageTriggersQuery,
+    useGetTriggersByMessageQuery,
+    useGetTriggerByIdQuery,
+    useGetTriggerLogsQuery,
 } = smsMessageApi;

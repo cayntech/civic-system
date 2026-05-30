@@ -5,6 +5,13 @@ import { BaseService } from '../common/services/base.service';
 import { Recipient, RecipientDocument } from './schemas/recipient.schema';
 import { normalizePhoneNumber } from '../sms/utils/phone-number.util';
 import { PhoneFormat } from '../sms/enums';
+import { BulkUploadResponseDto } from './dto/bulk-upload-response.dto';
+import {
+  buildBulkUploadResponse,
+  parseExcelRows,
+  validateExcelFile,
+  validateParsedRows,
+} from './utils/recipient-bulk-upload.util';
 
 @Injectable()
 export class RecipientService extends BaseService<RecipientDocument> {
@@ -52,5 +59,90 @@ export class RecipientService extends BaseService<RecipientDocument> {
     async findByPhoneNumber(phoneNumber: string): Promise<RecipientDocument | null> {
         const normalizedPhone = normalizePhoneNumber(phoneNumber, PhoneFormat.E164);
         return this.recipientModel.findOne({ phoneNumber: normalizedPhone || phoneNumber }).exec();
+    }
+
+    async bulkUploadFromExcel(file: Express.Multer.File): Promise<BulkUploadResponseDto> {
+        validateExcelFile(file);
+
+        const parsedRows = parseExcelRows(file.buffer);
+        const totalRows = parsedRows.length;
+
+        const {
+            validRows: initiallyValidRows,
+            errors,
+            duplicates,
+            invalidRows,
+        } = validateParsedRows(parsedRows);
+
+        let duplicateCount = duplicates;
+        let invalidCount = invalidRows;
+
+        if (initiallyValidRows.length === 0) {
+            return buildBulkUploadResponse(totalRows, 0, duplicateCount, invalidCount, errors);
+        }
+
+        const phoneNumbers = initiallyValidRows.map((row) => row.doc.phoneNumber);
+        const existingRecipients = await this.recipientModel
+            .find({ phoneNumber: { $in: phoneNumbers } })
+            .select('phoneNumber')
+            .lean()
+            .exec();
+
+        const existingPhoneSet = new Set(existingRecipients.map((r) => r.phoneNumber));
+
+        const rowsToInsert = initiallyValidRows.filter((row) => {
+            if (existingPhoneSet.has(row.doc.phoneNumber)) {
+                duplicateCount++;
+                errors.push({
+                    row: row.excelRow,
+                    phone_number: row.phoneDisplay,
+                    error: 'Phone number already exists',
+                });
+                return false;
+            }
+            return true;
+        });
+
+        if (rowsToInsert.length === 0) {
+            return buildBulkUploadResponse(totalRows, 0, duplicateCount, invalidCount, errors);
+        }
+
+        const docs = rowsToInsert.map((row) => ({ ...row.doc }));
+
+        let inserted = 0;
+
+        try {
+            const result = await this.recipientModel.insertMany(docs, { ordered: false });
+            inserted = result.length;
+        } catch (error: any) {
+            if (error?.code === 11000 && Array.isArray(error.writeErrors)) {
+                const failedIndexes = new Set<number>(
+                    error.writeErrors.map((writeError: any) => writeError.index as number),
+                );
+                inserted = docs.length - failedIndexes.size;
+
+                failedIndexes.forEach((index) => {
+                    const failedRow = rowsToInsert[index];
+                    if (!failedRow) {
+                        return;
+                    }
+
+                    duplicateCount++;
+                    errors.push({
+                        row: failedRow.excelRow,
+                        phone_number: failedRow.phoneDisplay,
+                        error: 'Phone number already exists',
+                    });
+                });
+            } else if (error?.insertedDocs?.length) {
+                inserted = error.insertedDocs.length;
+            } else {
+                throw new BadRequestException(
+                    error?.message || 'Failed to insert recipients from Excel file.',
+                );
+            }
+        }
+
+        return buildBulkUploadResponse(totalRows, inserted, duplicateCount, invalidCount, errors);
     }
 }

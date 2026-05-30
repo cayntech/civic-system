@@ -1,5 +1,5 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { BadRequestException, Body, Controller, Delete, Get, Param, Patch, Post, UploadedFiles, UseGuards } from '@nestjs/common';
+import { ApiBody, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CheckPolicies, PoliciesGuard } from '../common/casl/guards/policy.guard';
 import { BaseController } from '../common/controllers/base.controller';
@@ -7,6 +7,12 @@ import { ParseQuery } from '../common/decorators/parse-query.decorator';
 import { User } from '../common/decorators/user.decorator';
 import { PaginationQueryDto, PopulateDto } from '../common/dto/pagination-query.dto';
 import { BulkDeleteDto } from '../common/dto/bulk-delete.dto';
+import { UploadFile } from '../utils/upload-file.decorator';
+import {
+    BULK_UPLOAD_ALLOWED_EXTENSIONS,
+    BULK_UPLOAD_MAX_FILE_SIZE_BYTES,
+} from './constants/bulk-upload.constants';
+import { BulkUploadResponseDto } from './dto/bulk-upload-response.dto';
 import { CreateRecipientDto } from './dto/create-recipient.dto';
 import { UpdateRecipientDto } from './dto/update-recipient.dto';
 import {
@@ -30,6 +36,47 @@ export class RecipientController extends BaseController<RecipientDocument> {
     @CheckPolicies(CreateRecipientPolicy)
     async create(@Body() createRecipientDto: CreateRecipientDto, @User() user: any) {
         return super.create(createRecipientDto, user);
+    }
+
+    @Post('bulk-upload')
+    @CheckPolicies(CreateRecipientPolicy)
+    @ApiOperation({ summary: 'Bulk upload recipients from Excel file' })
+    @ApiConsumes('multipart/form-data')
+    @ApiBody({
+        schema: {
+            type: 'object',
+            properties: {
+                file: {
+                    type: 'string',
+                    format: 'binary',
+                },
+            },
+            required: ['file'],
+        },
+    })
+    @UploadFile([{ name: 'file', maxCount: 1 }], {
+        limits: { fileSize: BULK_UPLOAD_MAX_FILE_SIZE_BYTES },
+        fileFilter: (_req, file, callback) => {
+            const extension = file.originalname
+                .slice(file.originalname.lastIndexOf('.'))
+                .toLowerCase();
+
+            if (!BULK_UPLOAD_ALLOWED_EXTENSIONS.includes(extension as (typeof BULK_UPLOAD_ALLOWED_EXTENSIONS)[number])) {
+                callback(new Error('Only .xlsx and .xls files are allowed.'), false);
+                return;
+            }
+
+            callback(null, true);
+        },
+    })
+    async bulkUpload(
+        @UploadedFiles() files: { file?: Express.Multer.File[] },
+    ): Promise<BulkUploadResponseDto> {
+        const file = files?.file?.[0];
+        if (!file) {
+            throw new BadRequestException('No file uploaded. Please select an Excel file.');
+        }
+        return this.recipientService.bulkUploadFromExcel(file);
     }
 
     @Get()
