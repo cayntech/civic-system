@@ -2,18 +2,19 @@ import { Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { SmsMessage, SmsMessageDocument } from '../sms-message/schemas/sms-message.schema';
+import { MessageTrigger, MessageTriggerDocument } from '../sms-message/schemas/message-trigger.schema';
 import { SmsDeliveryLog, SmsDeliveryLogDocument } from '../sms-delivery-log/schemas/sms-delivery-log.schema';
 import { SmsMessageService } from '../sms-message/sms-message.service';
 import { SmsService } from '../sms/sms.service';
+import { TriggerStatus } from '../sms-message/enums/message-trigger.enum';
 
 @Injectable()
 export class SmsTaskService {
     private readonly logger = new Logger(SmsTaskService.name);
 
     constructor(
-        @InjectModel(SmsMessage.name)
-        private smsMessageModel: Model<SmsMessageDocument>,
+        @InjectModel(MessageTrigger.name)
+        private messageTriggerModel: Model<MessageTriggerDocument>,
         @InjectModel(SmsDeliveryLog.name)
         private smsDeliveryLogModel: Model<SmsDeliveryLogDocument>,
         private readonly smsMessageService: SmsMessageService,
@@ -21,70 +22,43 @@ export class SmsTaskService {
     ) { }
 
     /**
-     * Every minute, check for scheduled messages that need to be processed.
+     * Every minute, process scheduled triggers whose time has arrived.
      */
     @Cron(CronExpression.EVERY_MINUTE)
-    async handleScheduledMessages() {
-        this.logger.log('Checking for scheduled messages...');
+    async handleScheduledTriggers() {
         const now = new Date();
 
-        // Process up to 10 messages at a time to keep it manageable and atomic
+        // Process up to 10 triggers per tick to keep work manageable.
         for (let i = 0; i < 10; i++) {
-            // Atomically claim one message
-            const message = await this.smsMessageModel.findOneAndUpdate(
+            // Atomically claim one scheduled trigger to prevent duplicate sends.
+            const trigger = await this.messageTriggerModel.findOneAndUpdate(
                 {
+                    status: TriggerStatus.SCHEDULED,
                     scheduledAt: { $lte: now },
-                    status: 'pending',
-                    isProcessed: { $ne: true },
-                    isActive: true,
                 },
-                { $set: { status: 'processing' } },
-                { new: true }
+                { $set: { status: TriggerStatus.PROCESSING } },
+                { new: true },
             ).exec();
 
-            if (!message) break; // No more pending messages
+            if (!trigger) break; // No more due triggers
 
-            const messageId = (message._id as any).toString();
+            const triggerId = (trigger._id as any).toString();
             try {
-                this.logger.log(`Processing message: ${messageId}`);
+                this.logger.log(`Processing scheduled trigger: ${triggerId}`);
+                const { queued } = await this.smsMessageService.generateLogsForTrigger(trigger);
 
-                // Resolve unique recipients (phone numbers)
-                const phoneNumbers = await this.smsMessageService.resolveRecipients(messageId);
-
-                if (phoneNumbers.length === 0) {
-                    this.logger.warn(`No recipients resolved for message: ${messageId}`);
-                    message.isProcessed = true;
-                    message.status = 'failed';
-                    message.failureReason = 'No recipients resolved';
-                    await message.save();
-                    continue;
+                if (queued === 0) {
+                    // Nothing to send (all skipped / no recipients) -> finalize now.
+                    await this.smsMessageService.finalizeTriggerStatus(triggerId);
                 }
-
-                this.logger.log(`Creating delivery logs for ${phoneNumbers.length} recipients...`);
-
-                // Use the centralized method to resolve recipients with IDs
-                const recipients = await this.smsMessageService.resolveRecipientsWithIds(messageId);
-
-                const deliveryLogs = recipients.map(recipient => ({
-                    smsMessage: (message._id as any),
-                    recipient: (recipient._id as any),
-                    deliveryStatus: 'pending',
-                }));
-
-                await this.smsDeliveryLogModel.insertMany(deliveryLogs);
-
-                message.isProcessed = true;
-                message.status = 'sent';
-                message.recipientCount = recipients.length;
-                await message.save();
-
-                this.logger.log(`Generated logs for message ${messageId}`);
-            } catch (error) {
-                this.logger.error(`Error processing message ${messageId}: ${error.message}`);
-                message.isProcessed = true;
-                message.status = 'failed';
-                message.failureReason = error.message;
-                await message.save();
+                // Otherwise pending logs are sent by handlePendingSms and finalized
+                // by handleTriggerReconciliation.
+            } catch (error: any) {
+                this.logger.error(`Error processing trigger ${triggerId}: ${error.message}`);
+                trigger.status = TriggerStatus.FAILED;
+                trigger.failureReason = error.message;
+                trigger.processedAt = new Date();
+                await trigger.save();
             }
         }
     }
@@ -94,15 +68,12 @@ export class SmsTaskService {
      */
     @Cron('*/30 * * * * *')
     async handlePendingSms() {
-        this.logger.log('Processing pending SMS deliveries...');
-
         // Process up to 50 logs using atomic claiming
         for (let i = 0; i < 50; i++) {
-            // Atomically claim one pending log
             const log = await this.smsDeliveryLogModel.findOneAndUpdate(
                 { deliveryStatus: 'pending' },
                 { $set: { deliveryStatus: 'processing' } },
-                { new: true }
+                { new: true },
             )
                 .populate('recipient')
                 .populate('smsMessage')
@@ -114,22 +85,24 @@ export class SmsTaskService {
             try {
                 const recipient = log.recipient as any;
                 const message = log.smsMessage as any;
+                const phoneNumber = log.phoneNumber || recipient?.phoneNumber;
 
-                if (!recipient?.phoneNumber || !message?.content) {
+                if (!phoneNumber || !message?.content) {
                     this.logger.error(`Missing data for log ${logId}`);
                     log.deliveryStatus = 'failed';
                     log.failureReason = 'Missing recipient or message content';
+                    log.errorMessage = log.failureReason;
                     await log.save();
                     continue;
                 }
 
-                this.logger.log(`Sending SMS to ${recipient.phoneNumber}...`);
-
                 const result = await this.smsService.sendSms({
-                    phoneNumber: recipient.phoneNumber,
+                    phoneNumber,
                     message: message.content,
                     refId: logId,
                 });
+
+                log.providerResponse = result as any;
 
                 if (result.success) {
                     log.deliveryStatus = 'sent';
@@ -140,16 +113,35 @@ export class SmsTaskService {
                 } else {
                     log.deliveryStatus = 'failed';
                     log.failureReason = result.message;
+                    log.errorMessage = result.message;
                 }
 
                 await log.save();
-            } catch (error) {
+            } catch (error: any) {
                 this.logger.error(`Failed to send log ${logId}: ${error.message}`);
-                // Revert to pending if we want to retry, or mark as failed
-                // For now, let's mark as failed to avoid infinite retry loops on crashes
                 log.deliveryStatus = 'failed';
                 log.failureReason = error.message;
+                log.errorMessage = error.message;
                 await log.save();
+            }
+        }
+    }
+
+    /**
+     * Every minute, roll up delivery log outcomes into their parent triggers.
+     */
+    @Cron(CronExpression.EVERY_MINUTE)
+    async handleTriggerReconciliation() {
+        const triggers = await this.messageTriggerModel
+            .find({ status: TriggerStatus.PROCESSING })
+            .limit(50)
+            .exec();
+
+        for (const trigger of triggers) {
+            try {
+                await this.smsMessageService.finalizeTriggerStatus((trigger._id as any).toString());
+            } catch (error: any) {
+                this.logger.error(`Error reconciling trigger ${trigger._id}: ${error.message}`);
             }
         }
     }
@@ -159,8 +151,6 @@ export class SmsTaskService {
      */
     @Cron('*/2 * * * *')
     async handleDeliveryTracking() {
-        this.logger.log('Tracking delivery status for sent messages...');
-
         const logs = await this.smsDeliveryLogModel.find({
             deliveryStatus: 'sent',
             gatewayMessageId: { $exists: true },
@@ -187,13 +177,13 @@ export class SmsTaskService {
                     log.deliveryStatus = 'delivered';
                     log.deliveredAt = new Date();
                     await log.save();
-                    this.logger.log(`Message ${log.gatewayMessageId} delivered successfully.`);
                 } else if (deliveryStatusValue.includes('fail') || deliveryStatusValue.includes('undelivered') || deliveryStatusValue.includes('rejected')) {
                     log.deliveryStatus = 'failed';
                     log.failureReason = data?.Description || data?.reason || data?.ResponseMessage || `Gateway reported status: ${deliveryStatusValue}`;
+                    log.errorMessage = log.failureReason;
                     await log.save();
                 }
-            } catch (error) {
+            } catch (error: any) {
                 this.logger.error(`Error tracking status for ${log.gatewayMessageId}: ${error.message}`);
             }
         }

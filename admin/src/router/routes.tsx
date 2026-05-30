@@ -33,6 +33,7 @@ import MailSettings from '../pages/settings/mail';
 import Recipients from '@/pages/recipients';
 import RecipientGroups from '@/pages/recipient-groups';
 import SmsMessages from '@/pages/sms-messages';
+import MessageTriggers from '@/pages/message-triggers';
 import SystemDashboard from '../pages/dashboard/SystemDashboard';
 import SmsDashboard from '../pages/dashboard/SmsDashboard';
 
@@ -159,6 +160,14 @@ export const protectedRoutes: RouteConfig[] = [
         layout: 'default',
         isPublic: false,
         // resource: 'SmsMessage', // Todo: Add resource permission
+    },
+
+    // Message Triggers (sending history)
+    {
+        path: '/message-triggers',
+        element: <MessageTriggers />,
+        layout: 'default',
+        isPublic: false,
     },
 
     // Profile

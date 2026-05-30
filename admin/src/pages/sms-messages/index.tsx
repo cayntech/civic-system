@@ -1,8 +1,7 @@
-import moment from 'moment';
 import { useState, useEffect } from 'react';
 import { useDispatch } from 'react-redux';
 import { IconTrash } from '@tabler/icons-react';
-import { Plus, CalendarClock } from 'lucide-react';
+import { Plus, Send, Clock } from 'lucide-react';
 import { toast } from 'sonner';
 import Breadcrumb from '../../components/Breadcrumb';
 import DataTableWithSidebar from '../../components/DataTableWithSidebar';
@@ -12,21 +11,27 @@ import {
     useGetAllSmsMessagesQuery,
     useDeleteSmsMessageMutation,
     useBulkDeleteSmsMessagesMutation,
-    useGetSmsMessageByIdQuery
+    useGetSmsMessageByIdQuery,
 } from '../../store/api/smsMessageApi';
-import { ISmsMessage } from '../../types/smsMessage';
+import { ISmsMessage, SmsMessageStatus } from '../../types/smsMessage';
 import { ColumnConfig } from '../../types/columns';
 import { setPageTitle } from '../../store/themeConfigSlice';
 import SmsMessageForm from './components/SmsMessageForm';
 import SmsMessageDetail from './components/SmsMessageDetail';
-import RescheduleModal from './components/RescheduleModal';
+import TriggerModal from './components/TriggerModal';
+import BulkTriggerModal from './components/BulkTriggerModal';
+import BulkScheduleModal from './components/BulkScheduleModal';
+import ScheduleModal from './components/ScheduleModal';
 
 const SmsMessages = () => {
     const dispatch = useDispatch();
     const [isOpen, setIsOpen] = useState(false);
-    const [isRescheduleOpen, setIsRescheduleOpen] = useState(false);
+    const [isTriggerOpen, setIsTriggerOpen] = useState(false);
+    const [isBulkTriggerOpen, setIsBulkTriggerOpen] = useState(false);
+    const [isBulkScheduleOpen, setIsBulkScheduleOpen] = useState(false);
+    const [isScheduleOpen, setIsScheduleOpen] = useState(false);
     const [messageToEdit, setMessageToEdit] = useState<ISmsMessage | null>(null);
-    const [messageToReschedule, setMessageToReschedule] = useState<ISmsMessage | null>(null);
+    const [activeMessage, setActiveMessage] = useState<ISmsMessage | null>(null);
     const [selectedRecords, setSelectedRecords] = useState<ISmsMessage[]>([]);
 
     useEffect(() => {
@@ -39,7 +44,6 @@ const SmsMessages = () => {
 
     const { selectedId, showSidebar, openSidebar, closeSidebar } = useSidebarDetail();
 
-    // Fetch individual message details for the sidebar
     const { data: selectedMessage } = useGetSmsMessageByIdQuery(selectedId || '', { skip: !selectedId });
 
     const breadcrumbItems = [
@@ -103,39 +107,73 @@ const SmsMessages = () => {
         openSidebar(message._id);
     };
 
-    const handleReschedule = (message: ISmsMessage) => {
-        setMessageToReschedule(message);
-        setIsRescheduleOpen(true);
+    const handleTrigger = (message: ISmsMessage) => {
+        setActiveMessage(message);
+        setIsTriggerOpen(true);
+    };
+
+    const handleSchedule = (message: ISmsMessage) => {
+        setActiveMessage(message);
+        setIsScheduleOpen(true);
+    };
+
+    const handleBulkTrigger = () => {
+        if (selectedRecords.length === 0) {
+            toast.error('Please select messages to trigger');
+            return;
+        }
+        setIsBulkTriggerOpen(true);
+    };
+
+    const handleBulkTriggerComplete = () => {
+        setSelectedRecords([]);
+    };
+
+    const handleBulkSchedule = () => {
+        if (selectedRecords.length === 0) {
+            toast.error('Please select messages to schedule');
+            return;
+        }
+        setIsBulkScheduleOpen(true);
+    };
+
+    const handleBulkScheduleComplete = () => {
+        setSelectedRecords([]);
     };
 
     const columns: ColumnConfig<ISmsMessage>[] = [
         {
-            accessor: 'content',
-            title: 'Message',
+            accessor: 'title',
+            title: 'Title',
             type: 'text',
             sortable: true,
-            render: ({ content }) => <span className="truncate block max-w-xs" title={content}>{content}</span>
+            render: ({ title, content }) => (
+                <div className="max-w-xs">
+                    <span className="font-medium block truncate" title={title}>{title || 'Untitled'}</span>
+                    <span className="text-xs text-gray-400 block truncate" title={content}>{content}</span>
+                </div>
+            ),
         },
         {
             accessor: 'campaign',
             title: 'Campaign',
             type: 'text',
             sortable: true,
-            render: ({ campaign }) => typeof campaign === 'object' ? campaign?.name : campaign
+            render: ({ campaign }) => (typeof campaign === 'object' ? campaign?.name : campaign),
         },
         {
             accessor: 'messageType',
             title: 'Type',
             type: 'text',
             sortable: true,
-            render: ({ messageType }) => <span className="capitalize">{messageType}</span>
+            render: ({ messageType }) => <span className="capitalize">{messageType}</span>,
         },
         {
-            accessor: 'recipientCount',
-            title: 'Recipients',
-            type: 'number',
+            accessor: 'languageCode',
+            title: 'Lang',
+            type: 'text',
             sortable: true,
-            render: ({ recipientCount }) => recipientCount || 0
+            render: ({ languageCode }) => <span className="uppercase">{languageCode}</span>,
         },
         {
             accessor: 'status',
@@ -143,18 +181,10 @@ const SmsMessages = () => {
             type: 'status',
             sortable: true,
             options: [
-                { value: 'sent', label: 'Sent', color: 'success' },
-                { value: 'failed', label: 'Failed', color: 'danger' },
-                { value: 'pending', label: 'Pending', color: 'warning' },
-                { value: 'scheduled', label: 'Scheduled', color: 'info' },
+                { value: SmsMessageStatus.DRAFT, label: 'Draft', color: 'secondary' },
+                { value: SmsMessageStatus.READY, label: 'Ready', color: 'success' },
+                { value: SmsMessageStatus.ARCHIVED, label: 'Archived', color: 'warning' },
             ],
-        },
-        {
-            accessor: 'scheduledAt',
-            title: 'Scheduled',
-            type: 'date',
-            sortable: true,
-            render: ({ scheduledAt }) => scheduledAt ? moment(scheduledAt).format('MMM D, h:mm A') : '-'
         },
         {
             accessor: 'actions',
@@ -163,22 +193,11 @@ const SmsMessages = () => {
             sortable: false,
             textAlignment: 'center',
             actions: [
-                {
-                    type: 'view',
-                    onClick: (record) => handleViewDetail(record),
-                },
-                {
-                    type: 'edit',
-                    onClick: (record) => handleEdit(record),
-                },
-                {
-                    type: 'delete',
-                    onClick: (record) => handleDelete(record._id),
-                },
-                {
-                    type: 'reschedule',
-                    onClick: (record) => handleReschedule(record),
-                }
+                { type: 'view', label: 'View', onClick: (record) => handleViewDetail(record) },
+                { type: 'edit', label: 'Edit', onClick: (record) => handleEdit(record) },
+                { type: 'trigger', label: 'Trigger / Send', onClick: (record) => handleTrigger(record) },
+                { type: 'schedule', label: 'Schedule', onClick: (record) => handleSchedule(record) },
+                { type: 'delete', label: 'Delete', onClick: (record) => handleDelete(record._id) },
             ],
         },
     ];
@@ -191,7 +210,7 @@ const SmsMessages = () => {
                 title="SMS Messages"
                 columns={columns}
                 fetchData={useGetAllSmsMessagesQuery}
-                searchFields={['content']}
+                searchFields={['title', 'content']}
                 sortCol="createdAt"
                 className="mt-5"
                 query={{}}
@@ -199,6 +218,18 @@ const SmsMessages = () => {
                 rowSelectionEnabled={true}
                 onSelectionChange={setSelectedRecords}
                 bulkActions={[
+                    {
+                        label: 'Trigger Selected',
+                        icon: <Send size={18} />,
+                        color: 'green',
+                        onClick: handleBulkTrigger,
+                    },
+                    {
+                        label: 'Schedule Selected',
+                        icon: <Clock size={18} />,
+                        color: 'yellow',
+                        onClick: handleBulkSchedule,
+                    },
                     {
                         label: 'Delete Selected',
                         icon: <IconTrash size={18} />,
@@ -220,6 +251,8 @@ const SmsMessages = () => {
                         <SmsMessageDetail
                             message={selectedMessage}
                             onEdit={handleEdit}
+                            onTrigger={handleTrigger}
+                            onSchedule={handleSchedule}
                         />
                     )
                 }
@@ -233,10 +266,30 @@ const SmsMessages = () => {
                 messageToEdit={messageToEdit}
             />
 
-            <RescheduleModal
-                isOpen={isRescheduleOpen}
-                setIsOpen={setIsRescheduleOpen}
-                message={messageToReschedule}
+            <TriggerModal
+                isOpen={isTriggerOpen}
+                setIsOpen={setIsTriggerOpen}
+                message={activeMessage}
+            />
+
+            <BulkTriggerModal
+                isOpen={isBulkTriggerOpen}
+                setIsOpen={setIsBulkTriggerOpen}
+                messages={selectedRecords}
+                onComplete={handleBulkTriggerComplete}
+            />
+
+            <BulkScheduleModal
+                isOpen={isBulkScheduleOpen}
+                setIsOpen={setIsBulkScheduleOpen}
+                messages={selectedRecords}
+                onComplete={handleBulkScheduleComplete}
+            />
+
+            <ScheduleModal
+                isOpen={isScheduleOpen}
+                setIsOpen={setIsScheduleOpen}
+                message={activeMessage}
             />
         </div>
     );

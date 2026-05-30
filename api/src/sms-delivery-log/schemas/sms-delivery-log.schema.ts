@@ -9,8 +9,14 @@ export class SmsDeliveryLog {
     @Prop({ type: Types.ObjectId, ref: 'SmsMessage', required: true })
     smsMessage: Types.ObjectId;
 
+    @Prop({ type: Types.ObjectId, ref: 'MessageTrigger', index: true })
+    trigger?: Types.ObjectId;
+
     @Prop({ type: Types.ObjectId, ref: 'Recipient', required: true })
     recipient: Types.ObjectId;
+
+    @Prop()
+    phoneNumber?: string;
 
     @Prop({ index: true })
     gatewayMessage?: string;
@@ -22,10 +28,16 @@ export class SmsDeliveryLog {
     refId?: string;
 
     @Prop({
-        enum: ['pending', 'processing', 'sent', 'delivered', 'failed'],
+        enum: ['pending', 'processing', 'sent', 'delivered', 'failed', 'skipped'],
         default: 'pending',
     })
-    deliveryStatus: 'pending' | 'processing' | 'sent' | 'delivered' | 'failed';
+    deliveryStatus: 'pending' | 'processing' | 'sent' | 'delivered' | 'failed' | 'skipped';
+
+    @Prop({ type: Object })
+    providerResponse?: Record<string, any>;
+
+    @Prop()
+    errorMessage?: string;
 
     @Prop()
     sentAt?: Date;

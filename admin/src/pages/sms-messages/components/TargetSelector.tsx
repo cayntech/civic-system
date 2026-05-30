@@ -6,11 +6,10 @@ import FormSwitch from '@/components/form/FormSwitch';
 import { useGetAllLocationsQuery } from '@/store/api/locationApi';
 import { useGetAllRecipientGroupsQuery } from '@/store/api/recipientGroupApi';
 import { useGetAllRecipientsQuery } from '@/store/api/recipientApi';
-import { SmsMessageFormData } from './SmsMessageForm';
 
 interface TargetSelectorProps {
-    control: Control<SmsMessageFormData>;
-    errors: FieldErrors<SmsMessageFormData>;
+    control: Control<any>;
+    errors: FieldErrors<any>;
     disabled?: boolean;
 }
 
@@ -77,7 +76,7 @@ const TargetSelector: React.FC<TargetSelectorProps> = ({ control, errors, disabl
                                 value={field.value || []}
                                 onChange={field.onChange}
                                 disabled={disabled || isLoadingLocations}
-                                error={errors.locations?.message}
+                                error={errors.locations?.message as string}
                             />
                         )}
                     />
@@ -95,7 +94,7 @@ const TargetSelector: React.FC<TargetSelectorProps> = ({ control, errors, disabl
                                 value={field.value || []}
                                 onChange={field.onChange}
                                 disabled={disabled || isLoadingGroups}
-                                error={errors.groups?.message}
+                                error={errors.groups?.message as string}
                             />
                         )}
                     />
@@ -113,7 +112,7 @@ const TargetSelector: React.FC<TargetSelectorProps> = ({ control, errors, disabl
                                 value={field.value || []}
                                 onChange={field.onChange}
                                 disabled={disabled || isLoadingRecipients}
-                                error={errors.recipients?.message}
+                                error={errors.recipients?.message as string}
                             />
                         )}
                     />
