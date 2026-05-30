@@ -1,5 +1,5 @@
 import { IconTrash } from '@tabler/icons-react';
-import { Plus } from 'lucide-react';
+import { Plus, Upload } from 'lucide-react';
 import moment from 'moment';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -10,6 +10,7 @@ import { useSidebarDetail } from '../../hooks/useSidebarDetail';
 import { useBulkDeleteRecipientsMutation, useDeleteRecipientMutation, useGetAllRecipientsQuery } from '../../store/api/recipientApi';
 import { ColumnConfig } from '../../types';
 import { IRecipient } from '../../types/recipient';
+import RecipientBulkUploadModal from './components/RecipientBulkUploadModal';
 import RecipientModal from './components/RecipientModal';
 import RecipientDetail from './components/RecipientDetail';
 
@@ -26,6 +27,7 @@ const breadcrumbItems = [
 const Recipients = () => {
     const [recipientToEdit, setRecipientToEdit] = useState<IRecipient | null>(null);
     const [isOpen, setIsOpen] = useState(false);
+    const [isBulkOpen, setIsBulkOpen] = useState(false);
     const [selectedRecords, setSelectedRecords] = useState<IRecipient[]>([]);
 
     const { confirmDelete } = useConfirmDialog();
@@ -78,6 +80,10 @@ const Recipients = () => {
     const openCreateModal = () => {
         setRecipientToEdit(null);
         setIsOpen(true);
+    };
+
+    const openBulkModal = () => {
+        setIsBulkOpen(true);
     };
 
     const openEditModal = (recipient: IRecipient) => {
@@ -192,10 +198,16 @@ const Recipients = () => {
                     },
                 ]}
                 buttons={
-                    <button type="button" className="btn btn-primary gap-2" onClick={openCreateModal}>
-                        <Plus size={16} />
-                        Add New
-                    </button>
+                    <div className="flex gap-2">
+                        <button type="button" className="btn btn-outline-primary gap-2" onClick={openBulkModal}>
+                            <Upload size={16} />
+                            Bulk Upload
+                        </button>
+                        <button type="button" className="btn btn-primary gap-2" onClick={openCreateModal}>
+                            <Plus size={16} />
+                            Add New
+                        </button>
+                    </div>
                 }
                 showSidebar={showSidebar}
                 sidebarTitle="Recipient Details"
@@ -206,6 +218,7 @@ const Recipients = () => {
             />
 
             <RecipientModal isOpen={isOpen} setIsOpen={setIsOpen} recipientToEdit={recipientToEdit} />
+            <RecipientBulkUploadModal isOpen={isBulkOpen} setIsOpen={setIsBulkOpen} />
         </div>
     );
 };

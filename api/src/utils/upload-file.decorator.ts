@@ -3,7 +3,21 @@ import { applyDecorators, UseInterceptors } from '@nestjs/common';
 import { FileFieldsInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 
-export function UploadFile(fields: { name: string; maxCount?: number }[]) {
+export interface UploadFileOptions {
+  limits?: {
+    fileSize?: number;
+  };
+  fileFilter?: (
+    req: Express.Request,
+    file: Express.Multer.File,
+    callback: (error: Error | null, acceptFile: boolean) => void,
+  ) => void;
+}
+
+export function UploadFile(
+  fields: { name: string; maxCount?: number }[],
+  options: UploadFileOptions = {},
+) {
   return applyDecorators(
     UseInterceptors(
       FileFieldsInterceptor(
@@ -13,10 +27,12 @@ export function UploadFile(fields: { name: string; maxCount?: number }[]) {
         })),
         {
           storage: memoryStorage(),
-          fileFilter: (req, file, cb) => {
-            // You can add file type validation here if needed
-            cb(null, true);
-          },
+          limits: options.limits,
+          fileFilter:
+            options.fileFilter ??
+            ((req, file, cb) => {
+              cb(null, true);
+            }),
         },
       ),
     ),
