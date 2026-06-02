@@ -355,7 +355,8 @@ export class SmsMessageService extends BaseService<SmsMessageDocument> {
             orClauses.push({ ...baseQuery, location: { $in: selection.locations } });
         }
         if (hasGroups) {
-            const ids = await this.recipientGroupService.getRecipientIdsForGroups(selection.groups);
+            const groupIds = selection.groups ?? [];
+            const ids = await this.recipientGroupService.getRecipientIdsForGroups(groupIds);
             orClauses.push({ ...baseQuery, _id: { $in: ids } });
         }
 
