@@ -41,7 +41,7 @@ const RecipientGroupForm: React.FC<RecipientGroupFormProps> = ({ isOpen, setIsOp
 
     const recipientsOptions = recipientsData?.docs?.map((r: any) => ({
         value: r._id,
-        label: `${r.phoneNumber} (${r.languageCode})`
+        label: `${r.name ? `${r.name} - ` : ''}${r.phoneNumber} (${r.languageCode})`
     })) || [];
 
     useEffect(() => {

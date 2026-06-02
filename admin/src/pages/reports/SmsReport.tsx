@@ -34,7 +34,7 @@ const SmsReport = () => {
 
             const csvRows = exportReport.docs.map((row: SmsReportItem) => [
                 row.recipient?.phoneNumber || 'N/A',
-                `${row.recipient?.firstName || ''} ${row.recipient?.lastName || ''}`.trim() || 'N/A',
+                row.recipient?.name || 'N/A',
                 row.smsMessage?.content || 'N/A',
                 row.smsMessage?.campaign?.name || 'N/A',
                 row.deliveryStatus || 'N/A',
@@ -72,7 +72,7 @@ const SmsReport = () => {
                 <div className="flex flex-col">
                     <span className="font-semibold">{recipient?.phoneNumber}</span>
                     <span className="text-xs text-white-dark">
-                        {recipient?.firstName} {recipient?.lastName}
+                        {recipient?.name || '-'}
                     </span>
                 </div>
             )
@@ -245,7 +245,7 @@ const SmsReport = () => {
                 title="SMS Transmission Logs"
                 columns={columns}
                 fetchData={fetchSmsReport}
-                searchFields={['deliveryStatus', 'failureReason', 'recipient.phoneNumber', 'recipient.firstName', 'gatewayMessageId']}
+                searchFields={['deliveryStatus', 'failureReason', 'recipient.phoneNumber', 'recipient.name', 'gatewayMessageId']}
                 sortCol="createdAt"
                 idAccessor="_id"
                 exportable={{

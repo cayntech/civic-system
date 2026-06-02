@@ -1,6 +1,7 @@
 import * as XLSX from 'xlsx';
 
 const SAMPLE_HEADERS = [
+  'name',
   'phone_number',
   'language_code',
   'gender',
@@ -9,11 +10,11 @@ const SAMPLE_HEADERS = [
 ];
 
 const SAMPLE_ROWS = [
-  ['+252615768085', 'SO', 'Male', 'Opted In', 'Active'],
-  ['+252619355938', 'SO', 'Female', '', ''],
-  ['+252611288878', 'SO', 'Male', 'Opted Out', 'Active'],
-  ['252683891399', 'SO', 'Male', 'Opted In', 'Inactive'],
-  ['0615768085', 'EN', 'Female', 'Opted In', 'Active'],
+  ['Amina Hassan', '+252615768085', 'SO', 'Male', 'Opted In', 'Active'],
+  ['Fadumo Ali', '+252619355938', 'SO', 'Female', '', ''],
+  ['Abdi Omar', '+252611288878', 'SO', 'Male', 'Opted Out', 'Active'],
+  ['Hodan Jama', '252683891399', 'SO', 'Male', 'Opted In', 'Inactive'],
+  ['Halima Yusuf', '0615768085', 'EN', 'Female', 'Opted In', 'Active'],
 ];
 
 export function downloadRecipientSampleExcel(): void {

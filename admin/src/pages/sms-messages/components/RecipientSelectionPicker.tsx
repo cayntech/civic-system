@@ -57,7 +57,7 @@ const RecipientSelectionPicker: React.FC<RecipientSelectionPickerProps> = ({ mes
     const [previewRecipients, { data: preview, isLoading: isPreviewing }] = usePreviewRecipientsMutation();
 
     const recipientOptions = useMemo(
-        () => recipientsData?.docs?.map((r: any) => ({ value: r._id, label: `${r.phoneNumber}${r.gender ? ` (${r.gender})` : ''}` })) || [],
+        () => recipientsData?.docs?.map((r: any) => ({ value: r._id, label: `${r.name ? `${r.name} - ` : ''}${r.phoneNumber}${r.gender ? ` (${r.gender})` : ''}` })) || [],
         [recipientsData],
     );
     const groupOptions = useMemo(() => groupsData?.docs?.map((g: any) => ({ value: g._id, label: g.name })) || [], [groupsData]);

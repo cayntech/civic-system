@@ -6,6 +6,9 @@ export type RecipientDocument = Recipient & Document;
 
 @Schema({ timestamps: true, versionKey: false })
 export class Recipient {
+    @Prop({ trim: true })
+    name?: string;
+
     @Prop({ required: true, unique: true, trim: true })
     phoneNumber: string;
 

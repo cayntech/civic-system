@@ -102,7 +102,7 @@ export interface ISmsDeliveryLog {
     _id: string;
     smsMessage: string;
     trigger?: string;
-    recipient: string | { _id: string; phoneNumber: string; gender?: string; languageCode?: string };
+    recipient: string | { _id: string; name?: string; phoneNumber: string; gender?: string; languageCode?: string };
     phoneNumber?: string;
     deliveryStatus: 'pending' | 'processing' | 'sent' | 'delivered' | 'failed' | 'skipped';
     errorMessage?: string;

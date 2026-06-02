@@ -5,6 +5,7 @@ export const BULK_UPLOAD_REQUIRED_COLUMNS = [
 ] as const;
 
 export const BULK_UPLOAD_OPTIONAL_COLUMNS = [
+  'name',
   'opt_in_status',
   'active_status',
 ] as const;

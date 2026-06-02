@@ -97,6 +97,13 @@ const Recipients = () => {
 
     const columns: ColumnConfig<IRecipient>[] = [
         {
+            accessor: 'name',
+            title: 'Name',
+            type: 'text',
+            sortable: true,
+            render: ({ name }) => <div>{name || '-'}</div>,
+        },
+        {
             accessor: 'phoneNumber',
             title: 'Phone Number',
             type: 'text',
@@ -183,7 +190,7 @@ const Recipients = () => {
                 title="Recipients"
                 columns={columns}
                 fetchData={useGetAllRecipientsQuery}
-                searchFields={['phoneNumber', 'languageCode']}
+                searchFields={['name', 'phoneNumber', 'languageCode']}
                 sortCol="createdAt"
                 className="mt-5"
                 query={{}}

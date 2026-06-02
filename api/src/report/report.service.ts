@@ -270,7 +270,7 @@ export class ReportService {
       this.deliveryLogModel
         .find(query)
         .populate({ path: 'smsMessage', populate: { path: 'campaign', select: 'name' } })
-        .populate('recipient', 'phoneNumber firstName lastName')
+        .populate('recipient', 'name phoneNumber')
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)
@@ -390,7 +390,7 @@ export class ReportService {
       this.feedbackModel
         .find(query)
         .populate('campaign', 'name')
-        .populate('recipient', 'phoneNumber firstName lastName')
+        .populate('recipient', 'name phoneNumber')
         .sort({ receivedAt: -1 })
         .skip(skip)
         .limit(limit)

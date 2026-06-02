@@ -15,6 +15,7 @@ interface RecipientFormProps {
 }
 
 const recipientSchema = z.object({
+    name: z.string().optional(),
     phoneNumber: z.string().min(1, 'Phone number is required'),
     languageCode: z.string().min(1, 'Language code is required'),
     gender: z.string().optional(),
@@ -35,6 +36,7 @@ const RecipientForm: React.FC<RecipientFormProps> = ({ recipientToEdit, onClose 
     } = useForm<RecipientFormData>({
         resolver: zodResolver(recipientSchema),
         defaultValues: {
+            name: '',
             phoneNumber: '',
             languageCode: 'so', // Defaulting to Somali as seen in previous snippet or just generic 'en'
             gender: '',
@@ -49,6 +51,7 @@ const RecipientForm: React.FC<RecipientFormProps> = ({ recipientToEdit, onClose 
     useEffect(() => {
         if (recipientToEdit) {
             reset({
+                name: recipientToEdit.name || '',
                 phoneNumber: recipientToEdit.phoneNumber,
                 languageCode: recipientToEdit.languageCode,
                 gender: recipientToEdit.gender || '',
@@ -77,6 +80,23 @@ const RecipientForm: React.FC<RecipientFormProps> = ({ recipientToEdit, onClose 
     return (
         <form className="space-y-5" onSubmit={handleSubmit(onSubmit)}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Controller
+                    name="name"
+                    control={control}
+                    render={({ field }) => (
+                        <FormInput
+                            id="name"
+                            type="text"
+                            label="Name"
+                            error={errors.name?.message}
+                            placeholder="Enter recipient name"
+                            disabled={isSubmitting}
+                            {...field}
+                            value={field.value || ''}
+                        />
+                    )}
+                />
+
                 <Controller
                     name="phoneNumber"
                     control={control}

@@ -1,5 +1,6 @@
 export interface IRecipient {
     _id: string;
+    name?: string;
     phoneNumber: string;
     languageCode: string;
     optInStatus: boolean;

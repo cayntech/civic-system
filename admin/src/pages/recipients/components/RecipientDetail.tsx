@@ -27,7 +27,7 @@ const RecipientDetail: React.FC<RecipientDetailProps> = ({ recipientId }) => {
     <div className="space-y-6 transition-all duration-200 ease-in-out">
       <div>
         <h3 className="text-2xl font-bold mb-1">
-          {recipient.phoneNumber}
+          {recipient.name || recipient.phoneNumber}
         </h3>
         <div className="flex gap-2">
           <span className={`px-2 py-1 rounded text-xs font-semibold uppercase ${recipient.isActive ? 'text-green-600 bg-green-100 dark:bg-green-900/30 dark:text-green-400' : 'text-red-600 bg-red-100 dark:bg-red-900/30 dark:text-red-400'}`}>
@@ -37,6 +37,11 @@ const RecipientDetail: React.FC<RecipientDetailProps> = ({ recipientId }) => {
             {recipient.optInStatus ? 'Opted In' : 'Opted Out'}
           </span>
         </div>
+      </div>
+
+      <div className="transition-all duration-200 ease-in-out hover:bg-gray-50 dark:hover:bg-gray-800 p-2 -mx-2 rounded-md">
+        <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase mb-2">Phone Number</h4>
+        <p className="text-gray-700 dark:text-gray-300 font-bold">{recipient.phoneNumber}</p>
       </div>
 
       <div className="transition-all duration-200 ease-in-out hover:bg-gray-50 dark:hover:bg-gray-800 p-2 -mx-2 rounded-md">

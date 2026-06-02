@@ -23,6 +23,7 @@ import {
 } from '../dto/bulk-upload-response.dto';
 
 export interface ParsedRecipientRow {
+  name?: string;
   phoneNumber: string;
   languageCode: string;
   gender: string;
@@ -55,7 +56,7 @@ function normalizeHeader(header: string): string {
 }
 
 function isRowEmpty(row: Record<string, string>): boolean {
-  return BULK_UPLOAD_REQUIRED_COLUMNS.every((col) => !row[col]);
+  return BULK_UPLOAD_ALL_COLUMNS.every((col) => !row[col]);
 }
 
 function mapLanguageCode(value: string): string | null {
@@ -287,6 +288,7 @@ export function validateParsedRows(
       excelRow,
       phoneDisplay,
       doc: {
+        name: row.name || undefined,
         phoneNumber: normalizedPhone,
         languageCode,
         gender,

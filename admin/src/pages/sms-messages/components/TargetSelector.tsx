@@ -34,7 +34,7 @@ const TargetSelector: React.FC<TargetSelectorProps> = ({ control, errors, disabl
 
     const recipientOptions = recipientsData?.docs?.map((r: any) => ({
         value: r._id,
-        label: `${r.phoneNumber} ${r.firstName ? `(${r.firstName} ${r.lastName || ''})` : ''}`
+        label: `${r.name ? `${r.name} - ` : ''}${r.phoneNumber}`
     })) || [];
 
     return (

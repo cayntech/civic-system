@@ -56,7 +56,9 @@ const RecipientGroupDetail: React.FC<RecipientGroupDetailProps> = ({ groupId }) 
                     {recipients && recipients.length > 0 ? (
                         recipients.map((recipient) => (
                             <div key={recipient._id} className="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-800 rounded-md border border-gray-100 dark:border-gray-700">
-                                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{recipient.phoneNumber}</span>
+                                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                                    {recipient.name ? `${recipient.name} - ` : ''}{recipient.phoneNumber}
+                                </span>
                                 <span className={`text-[10px] px-1.5 py-0.5 rounded capitalize ${recipient.gender === 'male' ? 'bg-blue-100 text-blue-600' : recipient.gender === 'female' ? 'bg-pink-100 text-pink-600' : 'bg-gray-100 text-gray-600'}`}>
                                     {recipient.gender || 'N/A'}
                                 </span>

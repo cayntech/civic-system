@@ -2,6 +2,11 @@ import { IsBoolean, IsDateString, IsMongoId, IsNotEmpty, IsOptional, IsString } 
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateRecipientDto {
+    @ApiProperty({ required: false })
+    @IsOptional()
+    @IsString()
+    name?: string;
+
     @ApiProperty()
     @IsNotEmpty()
     @IsString()

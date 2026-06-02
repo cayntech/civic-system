@@ -30,9 +30,10 @@ const RecipientReport = () => {
                 return;
             }
 
-            const headers = ['Phone Number', 'District', 'Region', 'Gender', 'Language', 'Status', 'Registered At'];
+            const headers = ['Name', 'Phone Number', 'District', 'Region', 'Gender', 'Language', 'Status', 'Registered At'];
 
             const csvRows = exportReport.docs.map((row: RecipientReportItem) => [
+                row.name || 'N/A',
                 row.phoneNumber || 'N/A',
                 row.location?.district || 'N/A',
                 row.location?.region || 'N/A',
@@ -66,9 +67,10 @@ const RecipientReport = () => {
             title: 'Subscriber',
             type: 'text',
             sortable: true,
-            render: ({ phoneNumber }) => (
-                <div className="font-semibold text-primary">
-                    {phoneNumber}
+            render: ({ name, phoneNumber }) => (
+                <div className="flex flex-col">
+                    <span className="font-semibold text-primary">{name || '-'}</span>
+                    <span className="text-xs text-white-dark">{phoneNumber}</span>
                 </div>
             )
         },
@@ -222,7 +224,7 @@ const RecipientReport = () => {
                 title="Recipient Demographic Distribution"
                 columns={columns}
                 fetchData={fetchRecipientReport}
-                searchFields={['phoneNumber', 'gender']}
+                searchFields={['name', 'phoneNumber', 'gender']}
                 sortCol="createdAt"
                 idAccessor="_id"
                 exportable={{

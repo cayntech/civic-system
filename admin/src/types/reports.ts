@@ -239,9 +239,8 @@ export interface SmsReportItem {
     };
     recipient: {
         _id: string;
+        name?: string;
         phoneNumber: string;
-        firstName?: string;
-        lastName?: string;
     };
     gatewayMessageId?: string;
     deliveryStatus: 'pending' | 'sent' | 'delivered' | 'failed';
@@ -276,7 +275,7 @@ export interface SmsReportFilter {
 // Feedback report
 export interface FeedbackReportItem {
     _id: string;
-    recipient?: { _id: string; phoneNumber: string; firstName?: string; lastName?: string };
+    recipient?: { _id: string; name?: string; phoneNumber: string };
     phoneNumber: string;
     campaign: { _id: string; name: string };
     responseText: string;
@@ -308,6 +307,7 @@ export interface FeedbackReportFilter {
 // Recipient report
 export interface RecipientReportItem {
     _id: string;
+    name?: string;
     phoneNumber: string;
     location?: { _id: string; country: string; region: string; district: string };
     gender?: string;
