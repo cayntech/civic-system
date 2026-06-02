@@ -28,7 +28,6 @@ import { reviewApi } from './api/reviewApi';
 import { dashboardApi } from './api/dashboardApi';
 import { globalSearchApi } from './api/globalSearchApi';
 import { reportApi } from './api/reportApi';
-import { locationApi } from './api/locationApi';
 import { campaignApi } from './api/campaignApi';
 import { recipientApi } from './api/recipientApi';
 import { recipientGroupApi } from './api/recipientGroupApi';
@@ -63,7 +62,6 @@ const rootReducer = combineReducers({
     [dashboardApi.reducerPath]: dashboardApi.reducer,
     [globalSearchApi.reducerPath]: globalSearchApi.reducer,
     [reportApi.reducerPath]: reportApi.reducer,
-    [locationApi.reducerPath]: locationApi.reducer,
     [campaignApi.reducerPath]: campaignApi.reducer,
     [recipientApi.reducerPath]: recipientApi.reducer,
     [recipientGroupApi.reducerPath]: recipientGroupApi.reducer,
@@ -112,7 +110,6 @@ export const store = configureStore({
             dashboardApi.middleware,
             globalSearchApi.middleware,
             reportApi.middleware,
-            locationApi.middleware,
             campaignApi.middleware,
             recipientApi.middleware,
             recipientGroupApi.middleware,

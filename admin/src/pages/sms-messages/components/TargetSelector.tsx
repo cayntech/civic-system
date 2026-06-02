@@ -1,9 +1,8 @@
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Control, Controller, useWatch, FieldErrors } from 'react-hook-form';
 import FormMultiSelect from '@/components/form/FormMultiSelect';
 import FormSwitch from '@/components/form/FormSwitch';
-import { useGetAllLocationsQuery } from '@/store/api/locationApi';
 import { useGetAllRecipientGroupsQuery } from '@/store/api/recipientGroupApi';
 import { useGetAllRecipientsQuery } from '@/store/api/recipientApi';
 
@@ -17,15 +16,21 @@ const TargetSelector: React.FC<TargetSelectorProps> = ({ control, errors, disabl
     const targetAll = useWatch({ control, name: 'targetAll' });
 
     // API Queries
-    const { data: locationsData, isLoading: isLoadingLocations } = useGetAllLocationsQuery({ options: { limit: 1000000 } });
     const { data: groupsData, isLoading: isLoadingGroups } = useGetAllRecipientGroupsQuery({ options: { limit: 1000000 } });
     const { data: recipientsData, isLoading: isLoadingRecipients } = useGetAllRecipientsQuery({ options: { limit: 1000000 } });
 
     // Options mapping
-    const locationOptions = locationsData?.docs?.map((l: any) => ({
-        value: l._id,
-        label: `${l.district}, ${l.region}`
-    })) || [];
+    const locationOptions = useMemo(() => {
+        const locations = new Set<string>(
+            recipientsData?.docs
+                ?.map((recipient: any) => recipient.location)
+                .filter((location: string | undefined) => location?.trim()) || []
+        );
+        return Array.from(locations).map((location) => ({
+            value: location,
+            label: location
+        }));
+    }, [recipientsData]);
 
     const groupOptions = groupsData?.docs?.map((g: any) => ({
         value: g._id,
@@ -75,7 +80,7 @@ const TargetSelector: React.FC<TargetSelectorProps> = ({ control, errors, disabl
                                 options={locationOptions}
                                 value={field.value || []}
                                 onChange={field.onChange}
-                                disabled={disabled || isLoadingLocations}
+                                disabled={disabled || isLoadingRecipients}
                                 error={errors.locations?.message as string}
                             />
                         )}

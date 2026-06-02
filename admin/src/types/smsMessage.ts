@@ -1,4 +1,3 @@
-import { ILocation } from "./location";
 import { IRecipientGroup } from "./recipientGroup";
 import { IRecipient } from "./recipient";
 
@@ -32,7 +31,7 @@ export interface ISmsMessage {
 export interface IMessageTarget {
     _id: string;
     smsMessage: string;
-    locations: string[] | ILocation[]; // IDs or populated
+    locations: string[];
     groups: string[] | IRecipientGroup[]; // IDs or populated
     recipients: string[] | IRecipient[]; // IDs or populated
     onlyOptedIn: boolean;
@@ -69,7 +68,6 @@ export enum RecipientSelectionType {
 export interface IRecipientFilter {
     activeStatus?: string;
     optInStatus?: string;
-    languageCode?: string;
     gender?: string;
 }
 
@@ -102,7 +100,7 @@ export interface ISmsDeliveryLog {
     _id: string;
     smsMessage: string;
     trigger?: string;
-    recipient: string | { _id: string; name?: string; phoneNumber: string; gender?: string; languageCode?: string };
+    recipient: string | { _id: string; name?: string; phoneNumber: string; location?: string; age?: number; gender?: string };
     phoneNumber?: string;
     deliveryStatus: 'pending' | 'processing' | 'sent' | 'delivered' | 'failed' | 'skipped';
     errorMessage?: string;

@@ -7,6 +7,12 @@ interface UserDetailProps {
     userId: string | null;
 }
 
+const getRoleName = (role: IUser['role']) => {
+    if (!role) return 'N/A';
+    if (typeof role === 'object') return role.name || 'N/A';
+    return role;
+};
+
 const UserDetail: React.FC<UserDetailProps> = ({ userId }) => {
     // Convert number ID to string for RTK Query, or skip if no userId
     const userIdString = userId ? (userId as unknown as string) : '';
@@ -48,7 +54,7 @@ const UserDetail: React.FC<UserDetailProps> = ({ userId }) => {
 
             <div className="transition-all duration-200 ease-in-out hover:bg-gray-50 dark:hover:bg-gray-800 p-2 -mx-2 rounded-md">
                 <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase mb-2">Role</h4>
-                <p className="text-gray-700 dark:text-gray-300">{typeof user.role === 'object' ? user.role.name : user.role || 'N/A'}</p>
+                <p className="text-gray-700 dark:text-gray-300">{getRoleName(user.role)}</p>
             </div>
 
             {user.referralCode && (

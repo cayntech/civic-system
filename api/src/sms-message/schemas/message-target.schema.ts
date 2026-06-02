@@ -9,8 +9,8 @@ export class MessageTarget {
     @Prop({ type: Types.ObjectId, ref: 'SmsMessage', required: true })
     smsMessage: Types.ObjectId;
 
-    @Prop({ type: [{ type: Types.ObjectId, ref: 'Location' }], default: [] })
-    locations: Types.ObjectId[];
+    @Prop({ type: [String], default: [] })
+    locations: string[];
 
     @Prop({ type: [{ type: Types.ObjectId, ref: 'RecipientGroup' }], default: [] })
     groups: Types.ObjectId[];

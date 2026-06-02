@@ -8,7 +8,6 @@ import { MessageTarget, MessageTargetSchema } from './schemas/message-target.sch
 import { MessageTrigger, MessageTriggerSchema } from './schemas/message-trigger.schema';
 import { SmsDeliveryLog, SmsDeliveryLogSchema } from '../sms-delivery-log/schemas/sms-delivery-log.schema';
 import { RecipientModule } from '../recipient/recipient.module';
-import { LocationModule } from '../location/location.module';
 import { RecipientGroupModule } from '../recipient-group/recipient-group.module';
 import { SmsDeliveryLogModule } from '../sms-delivery-log/sms-delivery-log.module';
 import { FeedbackResponseModule } from '../feedback-response/feedback-response.module';
@@ -27,7 +26,6 @@ import { Recipient, RecipientSchema } from '../recipient/schemas/recipient.schem
         ]),
         CaslModule,
         RecipientModule,
-        LocationModule,
         RecipientGroupModule,
         SmsDeliveryLogModule,
         FeedbackResponseModule,

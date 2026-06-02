@@ -6,7 +6,6 @@ import {
   BULK_UPLOAD_ALLOWED_ACTIVE_STATUSES,
   BULK_UPLOAD_ALLOWED_EXTENSIONS,
   BULK_UPLOAD_ALLOWED_GENDERS,
-  BULK_UPLOAD_ALLOWED_LANGUAGE_CODES,
   BULK_UPLOAD_ALLOWED_MIME_TYPES,
   BULK_UPLOAD_ALLOWED_OPT_IN_STATUSES,
   BULK_UPLOAD_ALL_COLUMNS,
@@ -24,8 +23,9 @@ import {
 
 export interface ParsedRecipientRow {
   name?: string;
+  location?: string;
+  age?: number;
   phoneNumber: string;
-  languageCode: string;
   gender: string;
   optInStatus: boolean;
   isActive: boolean;
@@ -59,19 +59,11 @@ function isRowEmpty(row: Record<string, string>): boolean {
   return BULK_UPLOAD_ALL_COLUMNS.every((col) => !row[col]);
 }
 
-function mapLanguageCode(value: string): string | null {
-  const upper = value.toUpperCase();
-  if (!BULK_UPLOAD_ALLOWED_LANGUAGE_CODES.includes(upper as (typeof BULK_UPLOAD_ALLOWED_LANGUAGE_CODES)[number])) {
-    return null;
-  }
-  return upper.toLowerCase();
-}
-
 function mapGender(value: string): string | null {
-  if (!BULK_UPLOAD_ALLOWED_GENDERS.includes(value as (typeof BULK_UPLOAD_ALLOWED_GENDERS)[number])) {
-    return null;
-  }
-  return value.toLowerCase();
+  const normalized = value.trim().toLowerCase();
+  if (normalized === 'm' || normalized === 'male') return 'male';
+  if (normalized === 'f' || normalized === 'female') return 'female';
+  return null;
 }
 
 function mapOptInStatus(value: string): boolean | null {
@@ -86,6 +78,19 @@ function mapActiveStatus(value: string): boolean | null {
   if (normalized === 'Active') return true;
   if (normalized === 'Inactive') return false;
   return null;
+}
+
+function mapAge(value: string): number | null | undefined {
+  if (!value) {
+    return undefined;
+  }
+
+  const age = Number(value);
+  if (!Number.isInteger(age) || age < 0 || age > 120) {
+    return null;
+  }
+
+  return age;
 }
 
 export function validateExcelFile(file: Express.Multer.File): void {
@@ -200,10 +205,6 @@ export function validateParsedRows(
       rowErrors.push('Phone number is required');
     }
 
-    if (!row.language_code) {
-      rowErrors.push('Language code is required');
-    }
-
     if (!row.gender) {
       rowErrors.push('Gender is required');
     }
@@ -239,24 +240,13 @@ export function validateParsedRows(
       continue;
     }
 
-    const languageCode = mapLanguageCode(row.language_code);
-    if (!languageCode) {
-      invalidRows++;
-      errors.push({
-        row: excelRow,
-        phone_number: phoneDisplay,
-        error: 'Invalid language code. Allowed values: SO, EN, AR',
-      });
-      continue;
-    }
-
     const gender = mapGender(row.gender);
     if (!gender) {
       invalidRows++;
       errors.push({
         row: excelRow,
         phone_number: phoneDisplay,
-        error: 'Invalid gender. Allowed values: Male, Female',
+        error: `Invalid gender. Allowed values: ${BULK_UPLOAD_ALLOWED_GENDERS.join(', ')}`,
       });
       continue;
     }
@@ -283,14 +273,26 @@ export function validateParsedRows(
       continue;
     }
 
+    const age = mapAge(row.age);
+    if (age === null) {
+      invalidRows++;
+      errors.push({
+        row: excelRow,
+        phone_number: phoneDisplay,
+        error: 'Invalid age. Age must be a whole number from 0 to 120',
+      });
+      continue;
+    }
+
     seenPhones.add(normalizedPhone);
     validRows.push({
       excelRow,
       phoneDisplay,
       doc: {
         name: row.name || undefined,
+        location: row.location || undefined,
+        age,
         phoneNumber: normalizedPhone,
-        languageCode,
         gender,
         optInStatus,
         isActive,

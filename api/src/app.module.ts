@@ -17,7 +17,6 @@ import { DatabaseModule } from './database/database.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { ReportModule } from './report/report.module';
 import { GlobalSearchModule } from './global-search/global-search.module';
-import { LocationModule } from './location/location.module';
 import { CampaignModule } from './campaign/campaign.module';
 import { RecipientModule } from './recipient/recipient.module';
 import { RecipientGroupModule } from './recipient-group/recipient-group.module';
@@ -59,7 +58,6 @@ import { SmsTaskModule } from './sms-task/sms-task.module';
 
     // Global Search
     GlobalSearchModule,
-    LocationModule,
     CampaignModule,
     RecipientModule,
     RecipientGroupModule,

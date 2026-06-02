@@ -50,8 +50,8 @@ export class MessageTrigger {
     @Prop({ type: [{ type: Types.ObjectId, ref: 'RecipientGroup' }], default: [] })
     groups: Types.ObjectId[];
 
-    @Prop({ type: [{ type: Types.ObjectId, ref: 'Location' }], default: [] })
-    locations: Types.ObjectId[];
+    @Prop({ type: [String], default: [] })
+    locations: string[];
 
     @Prop({ default: false })
     targetAll: boolean;

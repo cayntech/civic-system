@@ -8,7 +8,6 @@ import { MessageTrigger, MessageTriggerDocument } from './schemas/message-trigge
 import { SmsDeliveryLog, SmsDeliveryLogDocument } from '../sms-delivery-log/schemas/sms-delivery-log.schema';
 import { Recipient, RecipientDocument } from '../recipient/schemas/recipient.schema';
 import { RecipientService } from '../recipient/recipient.service';
-import { LocationService } from '../location/location.service';
 import { RecipientGroupService } from '../recipient-group/recipient-group.service';
 import { SmsDeliveryLogService } from '../sms-delivery-log/sms-delivery-log.service';
 import { FeedbackResponseService } from '../feedback-response/feedback-response.service';
@@ -105,7 +104,6 @@ export class SmsMessageService extends BaseService<SmsMessageDocument> {
         @InjectModel(Recipient.name)
         private recipientModel: Model<RecipientDocument> & PaginateModel<RecipientDocument>,
         private readonly recipientService: RecipientService,
-        private readonly locationService: LocationService,
         private readonly recipientGroupService: RecipientGroupService,
         private readonly smsDeliveryLogService: SmsDeliveryLogService,
         private readonly feedbackResponseService: FeedbackResponseService,
@@ -148,14 +146,6 @@ export class SmsMessageService extends BaseService<SmsMessageDocument> {
             throw new BadRequestException('At least one targeting criteria (locations, groups, or recipients) must be provided.');
         }
 
-        // Validate existence of all IDs
-        if (locations && locations.length > 0) {
-            for (const id of locations) {
-                const exists = await this.locationService.exists({ _id: id });
-                if (!exists) throw new BadRequestException(`Location with ID ${id} not found`);
-            }
-        }
-
         if (groups && groups.length > 0) {
             for (const id of groups) {
                 const exists = await this.recipientGroupService.exists({ _id: id });
@@ -176,7 +166,6 @@ export class SmsMessageService extends BaseService<SmsMessageDocument> {
     async getTargets(messageId: string): Promise<MessageTargetDocument[]> {
         return this.messageTargetModel
             .find({ smsMessage: messageId })
-            .populate('locations')
             .populate('groups')
             .populate('recipients')
             .exec();
@@ -219,7 +208,7 @@ export class SmsMessageService extends BaseService<SmsMessageDocument> {
 
             // Filter by locations if provided
             if (target.locations && target.locations.length > 0) {
-                query.location = { $in: target.locations.map(extractId) };
+                query.location = { $in: target.locations };
             }
 
             // Filter by groups if provided
@@ -342,7 +331,6 @@ export class SmsMessageService extends BaseService<SmsMessageDocument> {
         }
 
         const baseQuery: any = { optInStatus: true, isActive: true };
-        if (filter.languageCode) baseQuery.languageCode = filter.languageCode;
         if (filter.gender) baseQuery.gender = filter.gender;
         if (filter.optInStatus) baseQuery.optInStatus = filter.optInStatus !== 'Opted Out';
         if (filter.activeStatus) baseQuery.isActive = filter.activeStatus !== 'Inactive';
@@ -932,7 +920,7 @@ export class SmsMessageService extends BaseService<SmsMessageDocument> {
             { trigger: triggerId },
             {
                 ...options,
-                populate: [{ path: 'recipient', select: 'phoneNumber gender languageCode' }],
+                populate: [{ path: 'recipient', select: 'phoneNumber gender' }],
                 lean: true,
             },
         );

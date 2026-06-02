@@ -58,7 +58,7 @@ export interface IUser {
     profileImage?: string;
     skills?: string[];
     socialLinks?: Array<{ platform: string; url: string }>;
-    role: string | IRole;
+    role: string | IRole | null;
     isEmailVerified: boolean;
     // Backend uses string status: 'active' | 'inactive' | 'suspended'
     status?: 'active' | 'inactive' | 'suspended';

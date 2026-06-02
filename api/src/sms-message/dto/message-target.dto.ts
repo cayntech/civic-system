@@ -1,4 +1,4 @@
-import { IsBoolean, IsMongoId, IsNotEmpty, IsOptional } from 'class-validator';
+import { IsBoolean, IsMongoId, IsOptional, IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateMessageTargetDto {
@@ -9,7 +9,7 @@ export class CreateMessageTargetDto {
 
     @ApiProperty({ required: false, type: [String] })
     @IsOptional()
-    @IsMongoId({ each: true })
+    @IsString({ each: true })
     locations?: string[];
 
     @ApiProperty({ required: false, type: [String] })

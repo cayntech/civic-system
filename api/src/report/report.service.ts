@@ -8,7 +8,6 @@ import { Recipient, RecipientDocument } from '../recipient/schemas/recipient.sch
 import { SmsMessage, SmsMessageDocument } from '../sms-message/schemas/sms-message.schema';
 import { SmsDeliveryLog, SmsDeliveryLogDocument } from '../sms-delivery-log/schemas/sms-delivery-log.schema';
 import { FeedbackResponse, FeedbackResponseDocument } from '../feedback-response/schemas/feedback-response.schema';
-import { Location, LocationDocument } from '../location/schemas/location.schema';
 
 import {
   UserReportFilterDto,
@@ -32,7 +31,6 @@ export class ReportService {
     @InjectModel(SmsMessage.name) private smsMessageModel: Model<SmsMessageDocument>,
     @InjectModel(SmsDeliveryLog.name) private deliveryLogModel: Model<SmsDeliveryLogDocument>,
     @InjectModel(FeedbackResponse.name) private feedbackModel: Model<FeedbackResponseDocument>,
-    @InjectModel(Location.name) private locationModel: Model<LocationDocument>,
   ) { }
 
   /**
@@ -480,7 +478,7 @@ export class ReportService {
     const query: any = {};
 
     if (locations.length > 0) {
-      query.location = { $in: locations.map(id => new Types.ObjectId(id)) };
+      query.location = { $in: locations };
     }
     if (genders.length > 0) {
       query.gender = { $in: genders };
@@ -499,7 +497,6 @@ export class ReportService {
     const [recipients, totalCount] = await Promise.all([
       this.recipientModel
         .find(query)
-        .populate('location', 'country region district')
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)
@@ -529,21 +526,12 @@ export class ReportService {
         { $group: { _id: '$gender', count: { $sum: 1 } } },
       ]),
       this.recipientModel.aggregate([
-        { $match: { ...query, location: { $exists: true } } },
+        { $match: { ...query, location: { $exists: true, $ne: '' } } },
         { $group: { _id: '$location', count: { $sum: 1 } } },
         {
-          $lookup: {
-            from: 'locations',
-            localField: '_id',
-            foreignField: '_id',
-            as: 'loc',
-          }
-        },
-        { $unwind: '$loc' },
-        {
           $project: {
-            locationId: { $toString: '$_id' },
-            locationName: { $concat: ['$loc.district', ', ', '$loc.region'] },
+            locationId: '$_id',
+            locationName: '$_id',
             count: 1,
           }
         }

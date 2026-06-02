@@ -30,15 +30,14 @@ const RecipientReport = () => {
                 return;
             }
 
-            const headers = ['Name', 'Phone Number', 'District', 'Region', 'Gender', 'Language', 'Status', 'Registered At'];
+            const headers = ['Name', 'Phone Number', 'Location', 'Age', 'Gender', 'Status', 'Registered At'];
 
             const csvRows = exportReport.docs.map((row: RecipientReportItem) => [
                 row.name || 'N/A',
                 row.phoneNumber || 'N/A',
-                row.location?.district || 'N/A',
-                row.location?.region || 'N/A',
+                row.location || 'N/A',
+                row.age ?? 'N/A',
                 row.gender || 'Not Specified',
-                (row as any).languageCode || 'so',
                 row.isActive ? 'Active' : 'Opted Out',
                 moment(row.createdAt).format('YYYY-MM-DD HH:mm:ss')
             ]);
@@ -76,15 +75,10 @@ const RecipientReport = () => {
         },
         {
             accessor: 'location',
-            title: 'Region/District',
+            title: 'Location',
             type: 'text',
             sortable: false,
-            render: ({ location }) => (
-                <div className="flex flex-col">
-                    <span className="font-medium text-sm">{location?.district || '-'}</span>
-                    <span className="text-xs text-white-dark">{location?.region || 'Unknown Location'}</span>
-                </div>
-            )
+            render: ({ location }) => <div className="font-medium text-sm">{location || '-'}</div>
         },
         {
             accessor: 'gender',
@@ -98,15 +92,11 @@ const RecipientReport = () => {
             )
         },
         {
-            accessor: 'languageCode',
-            title: 'Language',
-            type: 'text',
+            accessor: 'age',
+            title: 'Age',
+            type: 'number',
             sortable: true,
-            render: ({ languageCode }) => (
-                <div className="font-semibold text-primary uppercase">
-                    {languageCode || 'so'}
-                </div>
-            )
+            render: ({ age }) => <div>{age ?? '-'}</div>,
         },
         {
             accessor: 'isActive',
@@ -191,11 +181,11 @@ const RecipientReport = () => {
                     isLoading={isLoading}
                 />
                 <StatCard
-                    title="Regions Covered"
+                    title="Locations Covered"
                     count={data?.summary?.byLocation?.length || 0}
                     previousCount={0}
                     icon={<Globe size={24} />}
-                    linkTo="/locations"
+                    linkTo="/recipients"
                     gradientColors="bg-gradient-to-r from-info to-info/80"
                     badgeText="Geography"
                     showGrowth={false}

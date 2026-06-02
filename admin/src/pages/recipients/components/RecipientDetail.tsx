@@ -44,9 +44,15 @@ const RecipientDetail: React.FC<RecipientDetailProps> = ({ recipientId }) => {
         <p className="text-gray-700 dark:text-gray-300 font-bold">{recipient.phoneNumber}</p>
       </div>
 
-      <div className="transition-all duration-200 ease-in-out hover:bg-gray-50 dark:hover:bg-gray-800 p-2 -mx-2 rounded-md">
-        <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase mb-2">Language</h4>
-        <p className="text-gray-700 dark:text-gray-300 font-bold">{recipient.languageCode}</p>
+      <div className="grid grid-cols-2 gap-4">
+        <div className="transition-all duration-200 ease-in-out hover:bg-gray-50 dark:hover:bg-gray-800 p-2 -mx-2 rounded-md">
+          <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase mb-2">Location</h4>
+          <p className="text-gray-700 dark:text-gray-300">{recipient.location || '-'}</p>
+        </div>
+        <div className="transition-all duration-200 ease-in-out hover:bg-gray-50 dark:hover:bg-gray-800 p-2 -mx-2 rounded-md">
+          <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase mb-2">Age</h4>
+          <p className="text-gray-700 dark:text-gray-300">{recipient.age ?? '-'}</p>
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-4">

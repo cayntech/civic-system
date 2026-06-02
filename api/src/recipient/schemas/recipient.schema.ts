@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document, Types } from 'mongoose';
+import { Document } from 'mongoose';
 import mongoosePaginate from 'mongoose-paginate-v2';
 
 export type RecipientDocument = Recipient & Document;
@@ -12,14 +12,14 @@ export class Recipient {
     @Prop({ required: true, unique: true, trim: true })
     phoneNumber: string;
 
-    @Prop({ type: Types.ObjectId, ref: 'Location' })
-    location: Types.ObjectId;
+    @Prop({ trim: true })
+    location?: string;
+
+    @Prop({ type: Number, min: 0, max: 120 })
+    age?: number;
 
     @Prop({ trim: true })
     gender?: string;
-
-    @Prop({ required: true, default: 'so', trim: true })
-    languageCode: string;
 
     @Prop({ required: true, type: Boolean, default: true })
     optInStatus: boolean;

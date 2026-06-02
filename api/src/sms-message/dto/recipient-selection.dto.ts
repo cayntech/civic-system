@@ -13,11 +13,6 @@ export class RecipientFilterDto {
     @IsString()
     optInStatus?: string;
 
-    @ApiPropertyOptional({ example: 'so' })
-    @IsOptional()
-    @IsString()
-    languageCode?: string;
-
     @ApiPropertyOptional({ example: 'male' })
     @IsOptional()
     @IsString()
@@ -41,10 +36,10 @@ export class RecipientSelectionDto {
     @IsMongoId({ each: true })
     groups?: string[];
 
-    @ApiPropertyOptional({ type: [String], description: 'Location ids' })
+    @ApiPropertyOptional({ type: [String], description: 'Recipient location names' })
     @IsOptional()
     @IsArray()
-    @IsMongoId({ each: true })
+    @IsString({ each: true })
     locations?: string[];
 
     @ApiPropertyOptional({ description: 'Send to all opted-in active recipients' })

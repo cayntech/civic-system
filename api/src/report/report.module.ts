@@ -11,7 +11,6 @@ import { Recipient, RecipientSchema } from '../recipient/schemas/recipient.schem
 import { SmsMessage, SmsMessageSchema } from '../sms-message/schemas/sms-message.schema';
 import { SmsDeliveryLog, SmsDeliveryLogSchema } from '../sms-delivery-log/schemas/sms-delivery-log.schema';
 import { FeedbackResponse, FeedbackResponseSchema } from '../feedback-response/schemas/feedback-response.schema';
-import { Location, LocationSchema } from '../location/schemas/location.schema';
 
 @Module({
   imports: [
@@ -22,7 +21,6 @@ import { Location, LocationSchema } from '../location/schemas/location.schema';
       { name: SmsMessage.name, schema: SmsMessageSchema },
       { name: SmsDeliveryLog.name, schema: SmsDeliveryLogSchema },
       { name: FeedbackResponse.name, schema: FeedbackResponseSchema },
-      { name: Location.name, schema: LocationSchema },
     ]),
     CaslModule,
   ],

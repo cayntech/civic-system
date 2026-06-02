@@ -20,6 +20,12 @@ import { Download, Plus } from 'lucide-react';
 import { storageUtil } from '../../utils/storage';
 import UserDetail from './components/UserDetail';
 
+const getRoleName = (role: IUser['role']) => {
+    if (!role) return 'N/A';
+    if (typeof role === 'object') return role.name || 'N/A';
+    return role;
+};
+
 const UserList = () => {
     const { t } = useTranslation();
     const dispatch = useDispatch<AppDispatch>();
@@ -189,7 +195,7 @@ const UserList = () => {
             accessor: 'role',
             title: 'Role',
             type: 'text',
-            render: ({ role }) => <div>{typeof role == 'object' ? role.name : role}</div>,
+            render: ({ role }) => <div>{getRoleName(role)}</div>,
         },
         {
             accessor: 'status',

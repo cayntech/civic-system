@@ -1,4 +1,4 @@
-import { IsBoolean, IsDateString, IsMongoId, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { IsBoolean, IsDateString, IsInt, IsNotEmpty, IsOptional, IsString, Max, Min } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateRecipientDto {
@@ -14,18 +14,20 @@ export class CreateRecipientDto {
 
     @ApiProperty({ required: false })
     @IsOptional()
-    @IsMongoId()
+    @IsString()
     location?: string;
+
+    @ApiProperty({ required: false, minimum: 0, maximum: 120 })
+    @IsOptional()
+    @IsInt()
+    @Min(0)
+    @Max(120)
+    age?: number;
 
     @ApiProperty({ required: false })
     @IsOptional()
     @IsString()
     gender?: string;
-
-    @ApiProperty({ required: false, default: 'so' })
-    @IsOptional()
-    @IsString()
-    languageCode?: string;
 
     @ApiProperty({ required: false, default: true })
     @IsOptional()

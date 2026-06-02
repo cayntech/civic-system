@@ -1,11 +1,12 @@
 export const BULK_UPLOAD_REQUIRED_COLUMNS = [
   'phone_number',
-  'language_code',
   'gender',
 ] as const;
 
 export const BULK_UPLOAD_OPTIONAL_COLUMNS = [
   'name',
+  'location',
+  'age',
   'opt_in_status',
   'active_status',
 ] as const;
@@ -19,9 +20,7 @@ export const BULK_UPLOAD_ALL_COLUMNS = [
 export const BULK_UPLOAD_DEFAULT_OPT_IN_STATUS = 'Opted In';
 export const BULK_UPLOAD_DEFAULT_ACTIVE_STATUS = 'Active';
 
-export const BULK_UPLOAD_ALLOWED_LANGUAGE_CODES = ['SO', 'EN', 'AR'] as const;
-
-export const BULK_UPLOAD_ALLOWED_GENDERS = ['Male', 'Female'] as const;
+export const BULK_UPLOAD_ALLOWED_GENDERS = ['M', 'Male', 'male', 'F', 'Female', 'female'] as const;
 
 export const BULK_UPLOAD_ALLOWED_OPT_IN_STATUSES = ['Opted In', 'Opted Out'] as const;
 

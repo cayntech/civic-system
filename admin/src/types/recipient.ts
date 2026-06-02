@@ -2,7 +2,8 @@ export interface IRecipient {
     _id: string;
     name?: string;
     phoneNumber: string;
-    languageCode: string;
+    location?: string;
+    age?: number;
     optInStatus: boolean;
     isActive: boolean;
     groupIds?: string[];

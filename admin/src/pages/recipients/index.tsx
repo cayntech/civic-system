@@ -24,6 +24,11 @@ const breadcrumbItems = [
     },
 ];
 
+const getLocationLabel = (location: IRecipient['location']) => {
+    if (!location) return '-';
+    return location;
+};
+
 const Recipients = () => {
     const [recipientToEdit, setRecipientToEdit] = useState<IRecipient | null>(null);
     const [isOpen, setIsOpen] = useState(false);
@@ -110,10 +115,18 @@ const Recipients = () => {
             sortable: true,
         },
         {
-            accessor: 'languageCode',
-            title: 'Language',
+            accessor: 'location',
+            title: 'Location',
             type: 'text',
+            sortable: false,
+            render: ({ location }) => <div>{getLocationLabel(location)}</div>,
+        },
+        {
+            accessor: 'age',
+            title: 'Age',
+            type: 'number',
             sortable: true,
+            render: ({ age }) => <div>{age ?? '-'}</div>,
         },
         {
             accessor: 'gender',
@@ -190,7 +203,7 @@ const Recipients = () => {
                 title="Recipients"
                 columns={columns}
                 fetchData={useGetAllRecipientsQuery}
-                searchFields={['name', 'phoneNumber', 'languageCode']}
+                searchFields={['name', 'phoneNumber', 'location', 'gender']}
                 sortCol="createdAt"
                 className="mt-5"
                 query={{}}

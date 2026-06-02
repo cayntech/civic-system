@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Users } from 'lucide-react';
 import FormSelect from '../../../components/form/FormSelect';
 import FormMultiSelect from '../../../components/form/FormMultiSelect';
-import { useGetAllLocationsQuery } from '../../../store/api/locationApi';
 import { useGetAllRecipientGroupsQuery } from '../../../store/api/recipientGroupApi';
 import { useGetAllRecipientsQuery } from '../../../store/api/recipientApi';
 import { usePreviewRecipientsMutation } from '../../../store/api/smsMessageApi';
@@ -25,14 +24,7 @@ const modeOptions = [
     { value: 'single', label: 'Single Recipient' },
     { value: 'selected', label: 'Selected Recipients / Groups' },
     { value: 'all', label: 'All Active Opted-In Recipients' },
-    { value: 'filter', label: 'Filter (Language / Gender)' },
-];
-
-const languageOptions = [
-    { value: '', label: 'Any language' },
-    { value: 'so', label: 'Somali (so)' },
-    { value: 'en', label: 'English (en)' },
-    { value: 'ar', label: 'Arabic (ar)' },
+    { value: 'filter', label: 'Filter (Gender)' },
 ];
 
 const genderOptions = [
@@ -47,12 +39,10 @@ const RecipientSelectionPicker: React.FC<RecipientSelectionPickerProps> = ({ mes
     const [recipientIds, setRecipientIds] = useState<string[]>([]);
     const [groups, setGroups] = useState<string[]>([]);
     const [locations, setLocations] = useState<string[]>([]);
-    const [filterLanguage, setFilterLanguage] = useState('');
     const [filterGender, setFilterGender] = useState('');
 
     const { data: recipientsData, isLoading: isLoadingRecipients } = useGetAllRecipientsQuery({ options: { limit: 1000000 } });
     const { data: groupsData } = useGetAllRecipientGroupsQuery({ options: { limit: 1000000 } });
-    const { data: locationsData } = useGetAllLocationsQuery({ options: { limit: 1000000 } });
 
     const [previewRecipients, { data: preview, isLoading: isPreviewing }] = usePreviewRecipientsMutation();
 
@@ -61,10 +51,14 @@ const RecipientSelectionPicker: React.FC<RecipientSelectionPickerProps> = ({ mes
         [recipientsData],
     );
     const groupOptions = useMemo(() => groupsData?.docs?.map((g: any) => ({ value: g._id, label: g.name })) || [], [groupsData]);
-    const locationOptions = useMemo(
-        () => locationsData?.docs?.map((l: any) => ({ value: l._id, label: `${l.district}, ${l.region}` })) || [],
-        [locationsData],
-    );
+    const locationOptions = useMemo(() => {
+        const locations = new Set<string>(
+            recipientsData?.docs
+                ?.map((recipient: any) => recipient.location)
+                .filter((location: string | undefined) => location?.trim()) || []
+        );
+        return Array.from(locations).map((location) => ({ value: location, label: location }));
+    }, [recipientsData]);
 
     // Build the current selection object based on the active mode.
     const buildSelection = (): IRecipientSelection => {
@@ -76,7 +70,7 @@ const RecipientSelectionPicker: React.FC<RecipientSelectionPickerProps> = ({ mes
             case 'all':
                 return { targetAll: true };
             case 'filter':
-                return { filter: { languageCode: filterLanguage || undefined, gender: filterGender || undefined } };
+                return { filter: { gender: filterGender || undefined } };
             default:
                 return {};
         }
@@ -88,7 +82,7 @@ const RecipientSelectionPicker: React.FC<RecipientSelectionPickerProps> = ({ mes
     useEffect(() => {
         onChange({ mode, recipientId, selection });
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [mode, recipientId, recipientIds, groups, locations, filterLanguage, filterGender]);
+    }, [mode, recipientId, recipientIds, groups, locations, filterGender]);
 
     // Estimate recipients for non-single modes.
     useEffect(() => {
@@ -106,7 +100,7 @@ const RecipientSelectionPicker: React.FC<RecipientSelectionPickerProps> = ({ mes
         }, 350);
         return () => clearTimeout(timer);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [messageId, mode, recipientIds, groups, locations, filterLanguage, filterGender]);
+    }, [messageId, mode, recipientIds, groups, locations, filterGender]);
 
     return (
         <div className="space-y-4">
@@ -167,15 +161,7 @@ const RecipientSelectionPicker: React.FC<RecipientSelectionPickerProps> = ({ mes
             )}
 
             {mode === 'filter' && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <FormSelect
-                        id="filterLanguage"
-                        label="Language Code"
-                        options={languageOptions}
-                        value={filterLanguage}
-                        onChange={setFilterLanguage}
-                        onBlur={() => {}}
-                    />
+                <div className="grid grid-cols-1 gap-3">
                     <FormSelect
                         id="filterGender"
                         label="Gender"

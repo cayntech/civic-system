@@ -18,7 +18,7 @@ export function createAbilityForUser(user: IUser | null): AppAbility {
     }
 
     // If user has a role object with abilities
-    if (typeof user.role === 'object' && user.role.ability) {
+    if (user.role && typeof user.role === 'object' && user.role.ability) {
         const role = user.role as IRole;
 
         role.ability.forEach((rule: IAbilityRule) => {

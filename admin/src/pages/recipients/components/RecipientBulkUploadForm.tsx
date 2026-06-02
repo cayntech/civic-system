@@ -86,7 +86,7 @@ const RecipientBulkUploadForm: React.FC<RecipientBulkUploadFormProps> = ({ onClo
                 error={fileError}
                 required
                 disabled={isLoading}
-                helpText="Accepted formats: .xlsx, .xls only. Required columns: phone_number, language_code, gender. name, opt_in_status and active_status are optional (default: Opted In, Active)."
+                helpText="Accepted formats: .xlsx, .xls only. Required columns: phone_number, gender. name, location, age, opt_in_status and active_status are optional (default: Opted In, Active)."
                 placeholder="Drop your Excel file here or click to browse"
             />
 

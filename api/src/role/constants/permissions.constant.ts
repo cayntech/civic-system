@@ -56,9 +56,6 @@ export const AVAILABLE_PERMISSIONS: Permission[] = [
   // SmsSetting - manage only
   { action: Action.Manage, subject: 'SmsSetting' },
 
-  // Location - full CRUD
-  ...createFullCrudPermissions('Location'),
-
   // Campaign - full CRUD
   ...createFullCrudPermissions('Campaign'),
 

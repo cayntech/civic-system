@@ -309,9 +309,9 @@ export interface RecipientReportItem {
     _id: string;
     name?: string;
     phoneNumber: string;
-    location?: { _id: string; country: string; region: string; district: string };
+    location?: string;
+    age?: number;
     gender?: string;
-    languageCode: string;
     isActive: boolean;
     createdAt: string;
 }

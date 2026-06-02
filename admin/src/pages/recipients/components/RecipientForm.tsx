@@ -17,7 +17,8 @@ interface RecipientFormProps {
 const recipientSchema = z.object({
     name: z.string().optional(),
     phoneNumber: z.string().min(1, 'Phone number is required'),
-    languageCode: z.string().min(1, 'Language code is required'),
+    location: z.string().optional(),
+    age: z.string().optional().refine((value) => !value || (/^\d+$/.test(value) && Number(value) <= 120), 'Age must be a whole number from 0 to 120'),
     gender: z.string().optional(),
     optInStatus: z.coerce.boolean(),
     isActive: z.coerce.boolean(),
@@ -38,7 +39,8 @@ const RecipientForm: React.FC<RecipientFormProps> = ({ recipientToEdit, onClose 
         defaultValues: {
             name: '',
             phoneNumber: '',
-            languageCode: 'so', // Defaulting to Somali as seen in previous snippet or just generic 'en'
+            location: '',
+            age: '',
             gender: '',
             optInStatus: true,
             isActive: true,
@@ -53,7 +55,8 @@ const RecipientForm: React.FC<RecipientFormProps> = ({ recipientToEdit, onClose 
             reset({
                 name: recipientToEdit.name || '',
                 phoneNumber: recipientToEdit.phoneNumber,
-                languageCode: recipientToEdit.languageCode,
+                location: recipientToEdit.location || '',
+                age: recipientToEdit.age !== undefined ? String(recipientToEdit.age) : '',
                 gender: recipientToEdit.gender || '',
                 optInStatus: recipientToEdit.optInStatus,
                 isActive: recipientToEdit.isActive,
@@ -63,11 +66,18 @@ const RecipientForm: React.FC<RecipientFormProps> = ({ recipientToEdit, onClose 
 
     const onSubmit = async (data: RecipientFormData) => {
         try {
+            const { age, location, ...rest } = data;
+            const payload = {
+                ...rest,
+                location: location || undefined,
+                age: age ? Number(age) : undefined,
+            };
+
             if (isEditMode && recipientToEdit) {
-                await updateRecipient({ id: recipientToEdit._id, data }).unwrap();
+                await updateRecipient({ id: recipientToEdit._id, data: payload }).unwrap();
                 toast.success('Recipient updated successfully');
             } else {
-                await createRecipient(data).unwrap();
+                await createRecipient(payload).unwrap();
                 toast.success('Recipient created successfully');
             }
             onClose();
@@ -114,17 +124,37 @@ const RecipientForm: React.FC<RecipientFormProps> = ({ recipientToEdit, onClose 
                 />
 
                 <Controller
-                    name="languageCode"
+                    name="location"
                     control={control}
                     render={({ field }) => (
                         <FormInput
-                            id="languageCode"
+                            id="location"
                             type="text"
-                            label="Language Code"
-                            error={errors.languageCode?.message}
-                            placeholder="e.g. en, so"
+                            label="Location"
+                            error={errors.location?.message}
+                            placeholder="Enter location"
                             disabled={isSubmitting}
                             {...field}
+                            value={field.value || ''}
+                        />
+                    )}
+                />
+
+                <Controller
+                    name="age"
+                    control={control}
+                    render={({ field }) => (
+                        <FormInput
+                            id="age"
+                            type="number"
+                            label="Age"
+                            error={errors.age?.message}
+                            placeholder="Enter age"
+                            min={0}
+                            max={120}
+                            disabled={isSubmitting}
+                            {...field}
+                            value={field.value || ''}
                         />
                     )}
                 />
