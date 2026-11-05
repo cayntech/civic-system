@@ -3,11 +3,12 @@ FROM node:20-alpine AS build
 
 WORKDIR /app
 
-COPY package*.json ./
-COPY pnpm-lock.yaml* ./
+ENV NODE_ENV=production
 
-RUN npm install -g pnpm
-RUN pnpm install
+RUN npm install -g pnpm@10.30.2
+
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile --prod=false
 
 COPY . .
 

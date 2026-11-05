@@ -1,29 +1,27 @@
-FROM node:20-alpine AS build
+FROM node:20-alpine AS base
 
 WORKDIR /app
 
-COPY package*.json ./
-# If using pnpm, copy pnpm-lock.yaml too
-COPY pnpm-lock.yaml* ./
+RUN npm install -g pnpm@10.30.2
 
-RUN npm install -g pnpm
-RUN pnpm install
+FROM base AS build
+
+ENV NODE_ENV=production
+
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile --prod=false
 
 COPY . .
 
 RUN pnpm run build
 
 # Production stage
-FROM node:20-alpine
+FROM base AS production
 
-WORKDIR /app
+ENV NODE_ENV=production
 
-RUN npm install -g pnpm
-
-COPY package*.json ./
-COPY pnpm-lock.yaml* ./
-
-RUN pnpm install --prod
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile --prod
 
 COPY --from=build /app/dist ./dist
 
