@@ -6,7 +6,11 @@
     "scripts": {
         "dev": "vite",
         "build": "tsc && vite build",
+        "test": "react-scripts test --watchAll=false",
         "preview": "vite preview"
+    },
+    "jest": {
+        "transformIgnorePatterns": ["node_modules/(?!.*@standard-schema)"]
     },
     "dependencies": {
         "@casl/ability": "^6.7.3",

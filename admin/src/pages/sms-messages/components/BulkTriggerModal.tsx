@@ -103,7 +103,7 @@ const BulkTriggerModal: React.FC<BulkTriggerModalProps> = ({ isOpen, setIsOpen, 
         const totalSms = messages.length * estimate;
         const confirmed = await confirmAction({
             title: 'Send Multiple Messages',
-            text: `You are about to send ${messages.length} message(s) to ${estimate} recipient(s) (${totalSms} SMS total). Do you want to continue?`,
+            text: `You are about to send ${messages.length} message(s) to ${estimate} recipient(s)${picker.listName ? ` in "${picker.listName}"` : ''} (${totalSms} SMS total). Do you want to continue?`,
             confirmButtonText: 'Send Now',
         });
         if (!confirmed) return;
@@ -149,7 +149,7 @@ const BulkTriggerModal: React.FC<BulkTriggerModalProps> = ({ isOpen, setIsOpen, 
                                 <button type="button" className="btn btn-outline-danger" onClick={handleClose}>
                                     Cancel
                                 </button>
-                                <button type="button" className="btn btn-primary gap-2" onClick={handleSend} disabled={isLoading}>
+                                <button type="button" className="btn btn-primary gap-2" onClick={handleSend} disabled={isLoading || (picker.mode === 'latest' && !picker.selection.groups?.length)}>
                                     <Send size={16} />
                                     {isLoading ? 'Sending...' : `Send ${messages.length} Message(s)`}
                                 </button>

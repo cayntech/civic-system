@@ -116,7 +116,7 @@ const ScheduleModal: React.FC<ScheduleModalProps> = ({ isOpen, setIsOpen, messag
                         <button type="button" className="btn btn-outline-danger" onClick={handleClose}>
                             Cancel
                         </button>
-                        <button type="submit" className="btn btn-primary gap-2" disabled={isLoading}>
+                        <button type="submit" className="btn btn-primary gap-2" disabled={isLoading || (picker.mode === 'latest' && !picker.selection.groups?.length)}>
                             <Clock size={16} />
                             {isLoading ? 'Scheduling...' : 'Schedule Message'}
                         </button>

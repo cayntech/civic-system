@@ -175,7 +175,7 @@ const BulkScheduleModal: React.FC<BulkScheduleModalProps> = ({ isOpen, setIsOpen
                                 <button type="button" className="btn btn-outline-danger" onClick={handleClose}>
                                     Cancel
                                 </button>
-                                <button type="submit" className="btn btn-primary gap-2" disabled={isLoading}>
+                                <button type="submit" className="btn btn-primary gap-2" disabled={isLoading || (picker.mode === 'latest' && !picker.selection.groups?.length)}>
                                     <Clock size={16} />
                                     {isLoading ? 'Scheduling...' : `Schedule ${messages.length} Message(s)`}
                                 </button>

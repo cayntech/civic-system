@@ -88,7 +88,7 @@ const TriggerModal: React.FC<TriggerModalProps> = ({ isOpen, setIsOpen, message 
 
         const confirmed = await confirmAction({
             title: 'Send Bulk Message',
-            text: `You are about to send this message to ${estimate} recipients. Do you want to continue?`,
+            text: `You are about to send this message to ${estimate} recipients${picker.listName ? ` in "${picker.listName}"` : ''}. Do you want to continue?`,
             confirmButtonText: 'Send Now',
         });
         if (!confirmed) return;
@@ -123,7 +123,7 @@ const TriggerModal: React.FC<TriggerModalProps> = ({ isOpen, setIsOpen, message 
                                 <button type="button" className="btn btn-outline-danger" onClick={handleClose}>
                                     Cancel
                                 </button>
-                                <button type="button" className="btn btn-primary gap-2" onClick={handleSend} disabled={isSending}>
+                                <button type="button" className="btn btn-primary gap-2" onClick={handleSend} disabled={isSending || (picker.mode === 'latest' && !picker.selection.groups?.length)}>
                                     <Send size={16} />
                                     {isSending
                                         ? 'Sending...'
