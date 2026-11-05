@@ -11,6 +11,7 @@ import {
     ISmsDeliveryLog,
 } from "@/types/smsMessage";
 import { IApiResponse, IQueryParams } from "@/types/api";
+import { formatQueryParams } from "../../utils";
 
 class SmsMessageApi extends BaseApi<ISmsMessage> {
     constructor() {
@@ -102,14 +103,14 @@ class SmsMessageApi extends BaseApi<ISmsMessage> {
                 getMessageTriggers: builder.query<IApiResponse<IMessageTrigger>, IQueryParams>({
                     query: (params) => ({
                         url: `${this.endpoint}/triggers`,
-                        params,
+                        params: formatQueryParams(params),
                     }),
                     providesTags: [{ type: this.config.tagType, id: 'TRIGGERS' }],
                 }),
                 getTriggersByMessage: builder.query<IApiResponse<IMessageTrigger>, { id: string; params?: IQueryParams }>({
                     query: ({ id, params }) => ({
                         url: `${this.endpoint}/${id}/triggers`,
-                        params,
+                        params: formatQueryParams(params),
                     }),
                     providesTags: [{ type: this.config.tagType, id: 'TRIGGERS' }],
                 }),
@@ -120,7 +121,7 @@ class SmsMessageApi extends BaseApi<ISmsMessage> {
                 getTriggerLogs: builder.query<IApiResponse<ISmsDeliveryLog>, { triggerId: string; params?: IQueryParams }>({
                     query: ({ triggerId, params }) => ({
                         url: `${this.endpoint}/triggers/${triggerId}/logs`,
-                        params,
+                        params: formatQueryParams(params),
                     }),
                     providesTags: (result, error, { triggerId }) => [{ type: this.config.tagType, id: `LOGS_${triggerId}` }],
                 }),
