@@ -17,12 +17,16 @@ const mockRefetchGroups = jest.fn();
 const mockAbort = jest.fn();
 let mockGroupsQuery: any;
 let mockPreviewState: any;
+const mockRecipients = [
+    { _id: 'recipient-1', name: 'Example A', phoneNumber: '+252610000001', location: 'Kahda' },
+    { _id: 'recipient-2', name: 'Example B', phoneNumber: '+252610000002', location: 'Hodan' },
+];
 
 jest.mock('../../../store/api/recipientGroupApi', () => ({
     useGetAllRecipientGroupsQuery: jest.fn(() => mockGroupsQuery),
 }));
 jest.mock('../../../store/api/recipientApi', () => ({
-    useGetAllRecipientsQuery: () => ({ data: { docs: [] }, isLoading: false }),
+    useGetAllRecipientsQuery: () => ({ data: { docs: mockRecipients }, isLoading: false }),
 }));
 jest.mock('../../../store/api/smsMessageApi', () => ({
     usePreviewRecipientsMutation: jest.fn(),
@@ -49,11 +53,19 @@ function selectMode(label: string, currentLabel = 'Single Recipient') {
     fireEvent.click(screen.getByRole('button', { name: label }));
 }
 
+beforeAll(() => {
+    globalThis.ResizeObserver = class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+    };
+});
+
 beforeEach(() => {
     jest.clearAllMocks();
     jest.useFakeTimers();
     mockGroupsQuery = {
-        data: { docs: [{ ...latestList, _id: 'inactive-newer-list', isActive: false }, latestList] },
+        data: { docs: [{ ...latestList, _id: 'inactive-newer-list', name: 'Archived list', isActive: false }, latestList] },
         isFetching: false, isError: false, refetch: mockRefetchGroups,
     };
     (useGetAllRecipientGroupsQuery as jest.Mock).mockImplementation(() => mockGroupsQuery);
@@ -71,6 +83,29 @@ beforeEach(() => {
 
 afterEach(() => {
     jest.useRealTimers();
+});
+
+test('searches recipients by phone and keeps earlier selections while searching the other fields', async () => {
+    const onChange = jest.fn();
+    render(<RecipientSelectionPicker messageId="message-id" onChange={onChange} />);
+    selectMode('Selected Recipients / Groups');
+    const recipients = screen.getByRole('combobox', { name: 'Individual Recipients' });
+    fireEvent.change(recipients, { target: { value: ' 610000001 ' } });
+    fireEvent.mouseDown(await screen.findByRole('option', { name: /Example A/ }));
+    fireEvent.change(recipients, { target: { value: 'example b' } });
+    expect(screen.queryByRole('option', { name: /Example A/ })).toBeNull();
+    fireEvent.mouseDown(screen.getByRole('option', { name: /Example B/ }));
+
+    const groups = screen.getByRole('combobox', { name: 'Recipient Groups' });
+    fireEvent.change(groups, { target: { value: 'NEW LIST' } });
+    fireEvent.mouseDown(await screen.findByRole('option', { name: 'new list' }));
+
+    const locations = screen.getByRole('combobox', { name: 'Locations' });
+    fireEvent.change(locations, { target: { value: 'hod' } });
+    fireEvent.mouseDown(await screen.findByRole('option', { name: 'Hodan' }));
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({
+        selection: { recipientIds: ['recipient-1', 'recipient-2'], groups: ['latest-list-id'], locations: ['Hodan'] },
+    }));
 });
 
 test('selects only the newest active list and previews its recipients', () => {

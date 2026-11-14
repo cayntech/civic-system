@@ -2,8 +2,8 @@
 
 ### Message recipient picker
 
-Files: `admin/src/pages/sms-messages/components/RecipientSelectionPicker.tsx`, `admin/src/components/form/FormSelect.tsx`
-Last updated: 2026-11-05
+Files: `admin/src/pages/sms-messages/components/RecipientSelectionPicker.tsx`, `admin/src/components/form/FormSelect.tsx`, `admin/src/components/form/FormSearchSelect.tsx`
+Last updated: 2026-11-14
 
 | Property | Existing classes retained |
 | --- | --- |
@@ -17,6 +17,7 @@ Last updated: 2026-11-05
 | Retry action | `text-primary font-medium hover:underline` |
 | Error text | `text-red-600 dark:text-red-400` |
 | Select control | Existing `FormSelect` with `border-2 rounded-lg`, `px-4 py-2.5`, and primary focus/selected states |
+| Searchable audience fields | `FormSearchSelect` keeps the same border and focus styling. Selected labels stay visible below multiple selection fields while the input filters options. |
 | Summary shadow | None |
 
 Pattern notes: Latest-list summaries match the existing recipient estimate panel. Keep list identity and stored contact count separate from the active, opted-in recipient estimate. Loading, error, missing-list, and empty-list states must not enable list sending. Keep recipient controls shared across trigger and scheduling dialogs.

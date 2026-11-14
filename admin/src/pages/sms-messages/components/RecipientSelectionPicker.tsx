@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { List, Users } from 'lucide-react';
 import FormSelect from '../../../components/form/FormSelect';
-import FormMultiSelect from '../../../components/form/FormMultiSelect';
+import FormSearchSelect from '../../../components/form/FormSearchSelect';
 import { useGetAllRecipientGroupsQuery } from '../../../store/api/recipientGroupApi';
 import { useGetAllRecipientsQuery } from '../../../store/api/recipientApi';
 import { usePreviewRecipientsMutation } from '../../../store/api/smsMessageApi';
@@ -139,13 +139,12 @@ const RecipientSelectionPicker: React.FC<RecipientSelectionPickerProps> = ({ mes
             />
 
             {mode === 'single' && (
-                <FormSelect
-                    id="recipientId"
+                <FormSearchSelect
                     label="Recipient"
+                    placeholder="Search by name or phone"
                     options={recipientOptions}
                     value={recipientId}
                     onChange={setRecipientId}
-                    onBlur={() => {}}
                     disabled={isLoadingRecipients}
                 />
             )}
@@ -184,29 +183,32 @@ const RecipientSelectionPicker: React.FC<RecipientSelectionPickerProps> = ({ mes
 
             {mode === 'selected' && (
                 <div className="space-y-3">
-                    <FormMultiSelect
-                        id="recipientIds"
+                    <FormSearchSelect
+                        multiple
                         label="Individual Recipients"
-                        placeholder="Select recipients"
+                        placeholder="Search by name or phone"
                         options={recipientOptions}
                         value={recipientIds}
                         onChange={setRecipientIds}
+                        disabled={isLoadingRecipients}
                     />
-                    <FormMultiSelect
-                        id="groups"
+                    <FormSearchSelect
+                        multiple
                         label="Recipient Groups"
-                        placeholder="Select groups"
+                        placeholder="Search groups"
                         options={groupOptions}
                         value={groups}
                         onChange={setGroups}
+                        disabled={isLoadingGroups}
                     />
-                    <FormMultiSelect
-                        id="locations"
+                    <FormSearchSelect
+                        multiple
                         label="Locations"
-                        placeholder="Select locations"
+                        placeholder="Search locations"
                         options={locationOptions}
                         value={locations}
                         onChange={setLocations}
+                        disabled={isLoadingRecipients}
                     />
                 </div>
             )}
