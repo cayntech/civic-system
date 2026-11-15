@@ -35,6 +35,7 @@ export class SmsDashboardService {
             pendingMessages,
             totalLogs,
             deliveredLogs,
+            sentLogs,
             failedLogs,
             totalFeedbacks,
             totalAutoReplies,
@@ -46,6 +47,7 @@ export class SmsDashboardService {
             this.smsDeliveryLogModel.countDocuments({ deliveryStatus: { $in: ['pending', 'processing'] } }),
             this.smsDeliveryLogModel.countDocuments(),
             this.smsDeliveryLogModel.countDocuments({ deliveryStatus: 'delivered' }),
+            this.smsDeliveryLogModel.countDocuments({ deliveryStatus: 'sent' }),
             this.smsDeliveryLogModel.countDocuments({ deliveryStatus: 'failed' }),
             this.feedbackResponseModel.countDocuments(),
             this.autoReplyRuleModel.countDocuments(),
@@ -67,6 +69,7 @@ export class SmsDashboardService {
             delivery: {
                 total: totalLogs,
                 delivered: deliveredLogs,
+                sent: sentLogs,
                 failed: failedLogs,
                 rate: parseFloat(deliveryRate.toFixed(2)),
             },
@@ -148,24 +151,18 @@ export class SmsDashboardService {
     }
 
     /**
-     * Delivery Trends - Monthly delivered vs failed trends
+     * Delivery Trends - Monthly delivered vs sent trends
      */
     async getDeliveryTrends(user: any) {
-        const now = new Date();
-        const startDate = new Date(now);
-        startDate.setMonth(now.getMonth() - 11);
-        startDate.setDate(1);
-        startDate.setHours(0, 0, 0, 0);
-
-        const [deliveredData, failedData] = await Promise.all([
+        const [deliveredData, sentData] = await Promise.all([
             this.getMonthlyTrendFiltered(this.smsDeliveryLogModel, 'createdAt', { deliveryStatus: 'delivered' }, 12),
-            this.getMonthlyTrendFiltered(this.smsDeliveryLogModel, 'createdAt', { deliveryStatus: 'failed' }, 12),
+            this.getMonthlyTrendFiltered(this.smsDeliveryLogModel, 'createdAt', { deliveryStatus: 'sent' }, 12),
         ]);
 
         return {
             labels: deliveredData.labels,
             delivered: deliveredData.data,
-            failed: failedData.data,
+            sent: sentData.data,
         };
     }
 
@@ -201,23 +198,24 @@ export class SmsDashboardService {
         months: number = 12,
     ) {
         const now = new Date();
-        const startDate = new Date(now);
-        startDate.setMonth(now.getMonth() - (months - 1));
-        startDate.setDate(1);
-        startDate.setHours(0, 0, 0, 0);
+        // Mogadishu is UTC+3. Anchor months on day 1 to avoid end-of-month rollover.
+        const localNow = new Date(now.getTime() + 3 * 60 * 60 * 1000);
+        const year = localNow.getUTCFullYear();
+        const month = localNow.getUTCMonth();
+        const startDate = new Date(Date.UTC(year, month - (months - 1), 1, -3));
 
         const result = await model.aggregate([
             {
                 $match: {
                     ...filter,
-                    [dateField]: { $gte: startDate },
+                    [dateField]: { $gte: startDate, $lte: now },
                 },
             },
             {
                 $group: {
                     _id: {
-                        year: { $year: `$${dateField}` },
-                        month: { $month: `$${dateField}` },
+                        year: { $year: { date: `$${dateField}`, timezone: 'Africa/Mogadishu' } },
+                        month: { $month: { date: `$${dateField}`, timezone: 'Africa/Mogadishu' } },
                     },
                     count: { $sum: 1 },
                 },
@@ -231,20 +229,19 @@ export class SmsDashboardService {
         const data: number[] = [];
 
         for (let i = months - 1; i >= 0; i--) {
-            const date = new Date(now);
-            date.setMonth(now.getMonth() - i);
+            const date = new Date(Date.UTC(year, month - i, 1));
 
             const monthNames = [
                 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
                 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
             ];
-            const label = `${monthNames[date.getMonth()]} ${date.getFullYear()}`;
+            const label = `${monthNames[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
             labels.push(label);
 
             const monthData = result.find(
                 (r) =>
-                    r._id.year === date.getFullYear() &&
-                    r._id.month === date.getMonth() + 1,
+                    r._id.year === date.getUTCFullYear() &&
+                    r._id.month === date.getUTCMonth() + 1,
             );
             data.push(monthData ? monthData.count : 0);
         }

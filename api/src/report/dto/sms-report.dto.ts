@@ -53,6 +53,9 @@ export class SmsSummaryDto {
     failedCount: number;
 
     @ApiProperty()
+    sentCount: number;
+
+    @ApiProperty()
     pendingCount: number;
 
     @ApiProperty()

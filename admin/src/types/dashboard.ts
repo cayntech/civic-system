@@ -20,6 +20,7 @@ export interface SmsStatus {
     delivery: {
         total: number;
         delivered: number;
+        sent: number;
         failed: number;
         rate: number;
     };
@@ -63,7 +64,7 @@ export interface ChartData {
 export interface DeliveryTrends {
     labels: string[];
     delivered: number[];
-    failed: number[];
+    sent: number[];
 }
 
 export interface ContentGrowthData {

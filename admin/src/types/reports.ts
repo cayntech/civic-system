@@ -254,6 +254,7 @@ export interface SmsSummary {
     totalMessages: number;
     deliveredCount: number;
     failedCount: number;
+    sentCount: number;
     pendingCount: number;
     deliveryRate: number;
     byCampaign: Array<{ campaignId: string; campaignName: string; count: number; deliveryRate: number }>;

@@ -348,6 +348,7 @@ export class ReportService {
     return {
       totalMessages,
       deliveredCount: delivered,
+      sentCount: statusMap['sent'] || 0,
       failedCount: statusMap['failed'] || 0,
       pendingCount: (statusMap['pending'] || 0) + (statusMap['sent'] || 0),
       deliveryRate: totalMessages > 0 ? (delivered / totalMessages) * 100 : 0,

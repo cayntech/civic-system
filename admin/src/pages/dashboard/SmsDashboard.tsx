@@ -1,5 +1,5 @@
-import { format } from 'date-fns';
-import { AlertCircle, BarChart3, CheckCircle2, ChevronRight, Clock, List, Megaphone, MessageCircle, MessageSquare, TrendingUp } from 'lucide-react';
+import moment from 'moment';
+import { CheckCircle2, ChevronRight, Megaphone, MessageCircle, MessageSquare } from 'lucide-react';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import DashboardHeader from '../../components/dashboard/DashboardHeader';
@@ -7,7 +7,6 @@ import StatCard from '../../components/dashboard/StatCard';
 import ChartCard from '../../components/dashboard/ChartCard';
 import {
     useGetSmsStatusQuery,
-    useGetCampaignTrendsQuery,
     useGetFeedbackDistributionQuery,
     useGetDeliveryDistributionQuery,
     useGetRecentCampaignsQuery,
@@ -17,7 +16,7 @@ import {
 } from '../../store/api/dashboardApi';
 
 const SmsDashboard: React.FC = () => {
-    const [refreshTimestamp, setRefreshTimestamp] = useState(format(new Date(), 'MMM dd, yyyy HH:mm'));
+    const [refreshTimestamp, setRefreshTimestamp] = useState(() => moment().utcOffset(180).format('MMM DD, YYYY HH:mm [EAT]'));
 
     // RTK Query hooks
     const { data: status, isLoading: statusLoading, refetch: refetchStatus } = useGetSmsStatusQuery();
@@ -39,7 +38,7 @@ const SmsDashboard: React.FC = () => {
                 refetchRecentCampaigns(),
                 refetchRecentFeedback(),
             ]);
-            setRefreshTimestamp(format(new Date(), 'MMM dd, yyyy HH:mm'));
+            setRefreshTimestamp(moment().utcOffset(180).format('MMM DD, YYYY HH:mm [EAT]'));
         } catch (error) {
             console.error('Error refreshing SMS dashboard data:', error);
         }
@@ -102,13 +101,13 @@ const SmsDashboard: React.FC = () => {
                 />
 
                 <StatCard
-                    title="Delivery Failures"
-                    count={status?.delivery.failed || 0}
+                    title="Sent SMS"
+                    count={status?.delivery.sent || 0}
                     previousCount={0}
-                    icon={<AlertCircle className="w-8 h-8 mr-2" />}
+                    icon={<MessageSquare className="w-8 h-8 mr-2" />}
                     linkTo="/sms-messages"
-                    gradientColors="bg-gradient-to-r from-red-500 to-red-600"
-                    badgeText="Failures"
+                    gradientColors="bg-gradient-to-r from-blue-500 to-blue-600"
+                    badgeText="Sent"
                     showGrowth={false}
                     isLoading={statusLoading}
                 />
@@ -140,7 +139,7 @@ const SmsDashboard: React.FC = () => {
 
                 <ChartCard
                     title="Delivery Trends"
-                    subtitle="Delivered vs Failed"
+                    subtitle="Delivered vs Sent"
                     type="area"
                     series={[
                         {
@@ -149,9 +148,9 @@ const SmsDashboard: React.FC = () => {
                             color: '#10b981', // green-500
                         },
                         {
-                            name: 'Failed',
-                            data: deliveryTrends?.failed || [],
-                            color: '#ef4444', // red-500
+                            name: 'Sent',
+                            data: deliveryTrends?.sent || [],
+                            color: '#3b82f6',
                         },
                     ]}
                     options={{
@@ -220,7 +219,7 @@ const SmsDashboard: React.FC = () => {
                                     <div className="flex-1">
                                         <h6 className="font-medium text-gray-900 dark:text-white">{camp.name}</h6>
                                         <p className="text-xs text-gray-500 dark:text-gray-400">
-                                            {format(new Date(camp.startDate), 'MMM dd')} - {format(new Date(camp.endDate), 'MMM dd, yyyy')}
+                                            {moment(camp.startDate).utcOffset(180).format('MMM DD, YYYY')} - {moment(camp.endDate).utcOffset(180).format('MMM DD, YYYY')}
                                         </p>
                                     </div>
                                     <span className={`badge ${camp.status === 'active' ? 'badge-outline-success' : 'badge-outline-info'}`}>
@@ -256,7 +255,7 @@ const SmsDashboard: React.FC = () => {
                                         <span className="font-bold text-xs text-success">
                                             {fb.phoneNumber || fb.recipient?.phoneNumber || 'Unknown Sender'}
                                         </span>
-                                        <span className="text-[10px] text-gray-400">{format(new Date(fb.receivedAt), 'MMM dd, HH:mm')}</span>
+                                        <span className="text-[10px] text-gray-400">{moment(fb.receivedAt).utcOffset(180).format('MMM DD, YYYY HH:mm')}</span>
                                     </div>
                                     <p className="text-sm text-gray-700 dark:text-gray-300 italic">"{fb.responseText}"</p>
                                     <div className="mt-2 flex items-center text-[10px] text-gray-500">

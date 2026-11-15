@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import moment from 'moment';
-import { MessageSquare, CheckCircle2, XCircle, Clock, TrendingUp, Download } from 'lucide-react';
+import { MessageSquare, CheckCircle2, Send, Clock, TrendingUp, Download } from 'lucide-react';
 import Breadcrumb from '../../components/Breadcrumb';
 import DataTable from '../../components/datatable';
 import StatCard from '../../components/dashboard/StatCard';
@@ -39,8 +39,8 @@ const SmsReport = () => {
                 row.smsMessage?.campaign?.name || 'N/A',
                 row.deliveryStatus || 'N/A',
                 row.gatewayMessageId || 'N/A',
-                row.sentAt ? moment(row.sentAt).format('YYYY-MM-DD HH:mm:ss') : 'N/A',
-                row.deliveredAt ? moment(row.deliveredAt).format('YYYY-MM-DD HH:mm:ss') : 'N/A',
+                row.sentAt ? moment(row.sentAt).utcOffset(180).format('YYYY-MM-DD HH:mm:ss Z') : 'N/A',
+                row.deliveredAt ? moment(row.deliveredAt).utcOffset(180).format('YYYY-MM-DD HH:mm:ss Z') : 'N/A',
                 row.failureReason || ''
             ]);
 
@@ -127,17 +127,17 @@ const SmsReport = () => {
         },
         {
             accessor: 'sentAt',
-            title: 'Timing',
+            title: 'Timing (EAT)',
             type: 'date',
             sortable: true,
             render: ({ sentAt, deliveredAt }) => (
                 <div className="text-xs">
                     <div className="flex items-center gap-1 text-white-dark">
-                        <Clock size={10} /> Sent: {sentAt ? moment(sentAt).format('HH:mm:ss') : '-'}
+                        <Clock size={10} /> Sent: {sentAt ? moment(sentAt).utcOffset(180).format('DD MMM YYYY, HH:mm:ss') : '-'}
                     </div>
                     {deliveredAt && (
                         <div className="flex items-center gap-1 text-success">
-                            <CheckCircle2 size={10} /> Del: {moment(deliveredAt).format('HH:mm:ss')}
+                            <CheckCircle2 size={10} /> Del: {moment(deliveredAt).utcOffset(180).format('DD MMM YYYY, HH:mm:ss')}
                         </div>
                     )}
                 </div>
@@ -191,7 +191,7 @@ const SmsReport = () => {
                 <StatCard
                     title="Success Rate"
                     count={Math.round(data?.summary?.deliveryRate || 0)}
-                    displayValue={`${Math.round(data?.summary?.deliveryRate || 0)}%`}
+                    displayValue={`${Number((data?.summary?.deliveryRate || 0).toFixed(2))}%`}
                     previousCount={0}
                     icon={<TrendingUp size={24} />}
                     linkTo="#"
@@ -212,13 +212,13 @@ const SmsReport = () => {
                     isLoading={isLoading}
                 />
                 <StatCard
-                    title="Failed"
-                    count={data?.summary?.failedCount || 0}
+                    title="Sent"
+                    count={data?.summary?.sentCount || 0}
                     previousCount={0}
-                    icon={<XCircle size={24} />}
+                    icon={<Send size={24} />}
                     linkTo="#"
-                    gradientColors="bg-gradient-to-r from-danger to-danger/80"
-                    badgeText="Issues"
+                    gradientColors="bg-gradient-to-r from-blue-500 to-blue-600"
+                    badgeText="Sent"
                     showGrowth={false}
                     isLoading={isLoading}
                 />
