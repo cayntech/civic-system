@@ -19,6 +19,7 @@ import {
 } from './dto';
 import { ReadReportPolicy } from './policies/report.policy';
 import { ReportService } from './report.service';
+import { excelFile, formatExportDate } from '../common/utils/excel-export';
 
 @ApiTags('Reports')
 @Controller('reports')
@@ -60,6 +61,35 @@ export class ReportController {
   async getSmsReport(@Query() filterDto: SmsReportFilterDto): Promise<any> {
     const result = await this.reportService.getSmsReport(filterDto);
     return this.formatResponse(result);
+  }
+
+  @Get('sms/export')
+  @CheckPolicies(ReadReportPolicy)
+  @ApiOperation({ summary: 'Download all matching SMS transmission logs as Excel' })
+  async exportSms(@Query() filters: SmsReportFilterDto) {
+    const result = await this.reportService.getSmsReport(filters, true);
+    return excelFile('SMS_Transmission_Logs', 'SMS Transmission Logs', [
+      'Recipient Phone', 'Recipient Name', 'Message Content', 'Campaign', 'Status', 'Provider ID',
+      'Sent At (EAT)', 'Delivered At (EAT)', 'Failure Reason',
+    ], result.data.map((row: any) => [
+      row.recipient?.phoneNumber || row.phoneNumber || '', row.recipient?.name || '',
+      row.smsMessage?.content || '', row.smsMessage?.campaign?.name || '', row.deliveryStatus || '',
+      row.gatewayMessageId || '', formatExportDate(row.sentAt), formatExportDate(row.deliveredAt), row.failureReason || '',
+    ]));
+  }
+
+  @Get('feedback/export')
+  @CheckPolicies(ReadReportPolicy)
+  @ApiOperation({ summary: 'Download all matching user sentiment records as Excel' })
+  async exportFeedback(@Query() filters: FeedbackReportFilterDto) {
+    const result = await this.reportService.getFeedbackReport(filters, true);
+    const riskLabels = { high: 'High Risk', flagged: 'Medium Risk', normal: 'Normal' };
+    return excelFile('User_Sentiment', 'User Sentiment', [
+      'Phone', 'Recipient Name', 'Campaign', 'Response', 'Risk Level', 'Received At (EAT)',
+    ], result.data.map((row: any) => [
+      row.phoneNumber || row.recipient?.phoneNumber || '', row.recipient?.name || '', row.campaign?.name || '',
+      row.responseText || '', riskLabels[row.riskLevel] || row.riskLevel || '', formatExportDate(row.receivedAt),
+    ]));
   }
 
   @Get('feedback')

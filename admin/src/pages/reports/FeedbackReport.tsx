@@ -5,7 +5,7 @@ import Breadcrumb from '../../components/Breadcrumb';
 import DataTable from '../../components/datatable';
 import StatCard from '../../components/dashboard/StatCard';
 import ActionButton from '../../components/ActionButton';
-import { useGetFeedbackReportQuery, useLazyGetFeedbackReportQuery } from '../../store/api/reportApi';
+import { useGetFeedbackReportQuery, useExportFeedbackExcelMutation } from '../../store/api/reportApi';
 import { ColumnConfig } from '../../types/columns';
 import { FeedbackReportItem, FeedbackReportFilter } from '../../types/reports';
 
@@ -18,43 +18,13 @@ const FeedbackReport = () => {
     ];
 
     const { data, isLoading } = useGetFeedbackReportQuery(filters);
-    const [triggerExportQuery] = useLazyGetFeedbackReportQuery();
+    const [exportExcel, { isLoading: isExporting }] = useExportFeedbackExcelMutation();
 
-    const handleExportCsv = async (filename: string) => {
+    const handleExportExcel = async () => {
         try {
-            const exportFilters = { ...filters, page: 1, limit: 10000 };
-            const { data: exportReport } = await triggerExportQuery(exportFilters);
-
-            if (!exportReport?.docs || exportReport.docs.length === 0) {
-                alert('No data to export');
-                return;
-            }
-
-            const headers = ['Phone', 'Campaign', 'Response', 'Risk Level', 'Received At'];
-
-            const csvRows = exportReport.docs.map((row: FeedbackReportItem) => [
-                row.phoneNumber || row.recipient?.phoneNumber || 'N/A',
-                row.campaign?.name || 'N/A',
-                row.responseText || '',
-                row.riskLevel || 'N/A',
-                moment(row.receivedAt).format('YYYY-MM-DD HH:mm:ss')
-            ]);
-
-            const csv = [
-                headers.join(','),
-                ...csvRows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
-            ].join('\n');
-
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.setAttribute('download', `${filename}.csv`);
-            link.click();
-            URL.revokeObjectURL(url);
-        } catch (error) {
-            console.error('Export failed:', error);
-            alert('Failed to export data');
+            await exportExcel(filters).unwrap();
+        } catch {
+            alert('Failed to download Excel. Please try again.');
         }
     };
 
@@ -188,10 +158,12 @@ const FeedbackReport = () => {
                     variant="primary"
                     displayText={
                         <span className="flex items-center gap-2">
-                            <Download size={16} /> Export CSV
+                            <Download size={16} /> Download Full Excel
                         </span>
                     }
-                    onClick={() => handleExportCsv('Feedback_Report')}
+                    onClick={handleExportExcel}
+                    isLoading={isExporting}
+                    loadingText="Downloading..."
                 />
             </div>
 
@@ -202,10 +174,6 @@ const FeedbackReport = () => {
                 searchFields={['responseText', 'riskLevel', 'phoneNumber']}
                 sortCol="receivedAt"
                 idAccessor="_id"
-                exportable={{
-                    enabled: true,
-                    name: 'Feedback_Risk_Report_Current_Page',
-                }}
             />
         </div>
     );

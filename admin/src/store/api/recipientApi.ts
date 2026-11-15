@@ -1,5 +1,6 @@
 import { BaseApi } from "./baseApi"
 import { IBulkUploadResponse, IRecipient } from "@/types/recipient"
+import { excelDownloadHandler } from '@/utility/downloadExcel';
 
 export { downloadRecipientSampleExcel } from "@/utility/recipientBulkUpload"
 
@@ -16,6 +17,12 @@ class RecipientApi extends BaseApi<IRecipient> {
         const baseApi = super.createApi();
         return baseApi.injectEndpoints({
             endpoints: (builder) => ({
+                exportRecipientsExcel: builder.mutation<null, void>({
+                    query: () => ({
+                        url: `${this.endpoint}/export`,
+                        responseHandler: excelDownloadHandler('Recipients.xlsx'),
+                    }),
+                }),
                 bulkUploadRecipients: builder.mutation<IBulkUploadResponse, File>({
                     query: (file) => {
                         const formData = new FormData();
@@ -38,6 +45,7 @@ export const recipientApi = new RecipientApi().createApi();
 
 
 export const {
+    useExportRecipientsExcelMutation,
     useGetAllQuery: useGetAllRecipientsQuery,
     useGetByIdQuery: useGetRecipientByIdQuery,
     useCreateMutation: useCreateRecipientMutation,

@@ -1,42 +1,83 @@
 ﻿const mongoose = require('mongoose');
 const { createHash } = require('crypto');
 const path = require('path');
-const { existsSync } = require('fs');
+const { existsSync, writeFileSync } = require('fs');
 const envPath = path.join(__dirname, '..', '.env');
 if (existsSync(envPath)) process.loadEnvFile(envPath);
 
 const BATCH_SIZE = 7750;
 const CHUNK_SIZE = 500;
+// Retain this private marker and ID namespace to replace the earlier seed logs.
 const SEED = 'dashboard-sms-sample-v1';
+const generated = { seedSource: SEED };
+const original = { seedSource: { $ne: SEED } };
 const id = (kind, number) => new mongoose.Types.ObjectId(
   createHash('sha256').update(`${SEED}:${kind}:${number}`).digest('hex').slice(0, 24),
 );
-const campaigns = [
-  ['Community Health Updates', 'Health information for local communities.'],
-  ['Civic Education', 'Information about civic services and participation.'],
-  ['Public Service Reminders', 'Reminders about community services.'],
-  ['Community Announcements', 'Local public information and announcements.'],
-];
-const contents = [
-  'Xarunta caafimaadka ee deegaankaaga ayaa diyaar kuu ah. Fadlan la xiriir si aad xog u hesho.',
-  'Ka qayb qaado horumarka bulshadaada. La xiriir maamulka deegaanka si aad xog dheeraad ah u hesho.',
-  'Xusuusin: fadlan hubi jadwalka adeegyada dadweynaha ee deegaankaaga.',
-  'Ogeysiis bulsho: xogta adeegyada deegaanka waxaa laga heli karaa xarunta degmada.',
-];
-const givenNames = [
-  'Axmed', 'Maxamed', 'Cabdiraxmaan', 'Cali', 'Xasan', 'Xuseen', 'Yuusuf', 'Ibraahim',
-  'Aamina', 'Fadumo', 'Hodan', 'Maryan', 'Sahra', 'Hibo', 'Khadra', 'Nimco',
-];
-const familyNames = [
-  'Maxamed', 'Axmed', 'Cali', 'Xasan', 'Cabdi', 'Nuur', 'Jaamac', 'Faarax',
-  'Aadan', 'Warsame', 'Ismaaciil', 'Yuusuf', 'Maxamuud', 'Xuseen', 'Cumar', 'Diiriye',
-];
-const districts = [
-  'Hodan', 'Wadajir', 'Waaberi', 'Hawl Wadaag', 'Kaaraan',
-  'Yaaqshiid', 'Huriwaa', 'Dayniile', 'Dharkenley', 'Warta Nabadda',
-  'Shibis', 'Boondheere', 'Shangaani', 'Xamar Weyne', 'Xamar Jajab',
-  'Cabdicasiis',
-];
+
+async function loadSources(db) {
+  const campaigns = await db.collection('campaigns').find(original).sort({ _id: 1 }).toArray();
+  const campaignIds = new Set(campaigns.map(row => String(row._id)));
+  const messages = await db.collection('sms_messages').find(original).sort({ _id: 1 }).toArray();
+  const recipients = await db.collection('recipients').find(original).sort({ _id: 1 }).toArray();
+  const groups = await db.collection('recipient_groups').find(original).toArray();
+  const targets = await db.collection('message_targets').find(original).toArray();
+  const groupMap = new Map(groups.map(group => [String(group._id), group]));
+  const sources = [];
+  for (const message of messages) {
+    if (!campaignIds.has(String(message.campaign))) continue;
+    const messageTargets = targets.filter(target => String(target.smsMessage) === String(message._id));
+    const eligible = new Map();
+    for (const target of messageTargets) {
+      const selected = new Set((target.recipients || []).map(String));
+      for (const groupId of target.groups || []) {
+        for (const recipientId of groupMap.get(String(groupId))?.recipients || []) selected.add(String(recipientId));
+      }
+      for (const recipient of recipients) {
+        if (!recipient.phoneNumber) continue;
+        if (target.onlyOptedIn !== false && !recipient.optInStatus) continue;
+        if (target.onlyActive !== false && !recipient.isActive) continue;
+        if (target.targetAll || selected.has(String(recipient._id)) || (target.locations || []).includes(recipient.location)) {
+          eligible.set(String(recipient._id), recipient);
+        }
+      }
+    }
+    if (eligible.size) sources.push({ message, recipients: [...eligible.values()] });
+  }
+  if (!sources.length) throw new Error('No original messages have eligible existing recipients. No records changed.');
+  return sources;
+}
+
+async function backupGeneratedRecords(db) {
+  const backupPath = path.join(__dirname, 'legacy-dashboard-backup.seed');
+  if (existsSync(backupPath)) return;
+  const backup = {};
+  for (const name of ['campaigns', 'sms_messages', 'recipients', 'recipient_groups', 'sms_delivery_logs']) {
+    backup[name] = await db.collection(name).find(generated).toArray();
+  }
+  if (!Object.values(backup).some(rows => rows.length)) return;
+  writeFileSync(backupPath, mongoose.mongo.BSON.EJSON.stringify(backup), { flag: 'wx' });
+  console.log(`Backup saved: ${backupPath}`);
+}
+
+async function cleanupGeneratedRecords(db) {
+  const messages = await db.collection('sms_messages').find(generated, { projection: { _id: 1 } }).toArray();
+  const recipients = await db.collection('recipients').find(generated, { projection: { _id: 1 } }).toArray();
+  const messageIds = messages.map(row => row._id);
+  const recipientIds = recipients.map(row => row._id);
+  // Wait until every old log has been migrated, including logs outside this batch.
+  const remaining = await db.collection('sms_delivery_logs').countDocuments({ $or: [
+    { smsMessage: { $in: messageIds } }, { recipient: { $in: recipientIds } },
+  ] });
+  if (remaining) {
+    console.log(`${remaining} delivery logs still reference generated content. Run the remaining batches to finish cleanup.`);
+    return;
+  }
+  for (const name of ['sms_messages', 'recipients', 'recipient_groups', 'campaigns']) {
+    const result = await db.collection(name).deleteMany(generated);
+    console.log(`Removed ${result.deletedCount} generated records from ${name}.`);
+  }
+}
 
 async function seedBatch(batch) {
   if (!Number.isInteger(batch) || batch < 1 || batch > 4) throw new Error('Batch must be 1 through 4');
@@ -44,62 +85,55 @@ async function seedBatch(batch) {
   await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000 });
   try {
     const db = mongoose.connection.db;
+    const sources = await loadSources(db);
     const now = new Date();
+    // Validate all source dates before making any changes.
+    for (const source of sources) {
+      for (const record of [source.message, ...source.recipients]) {
+        if (record.createdAt && (!Number.isFinite(new Date(record.createdAt).getTime()) || new Date(record.createdAt) > now)) {
+          throw new Error('Original content has an invalid or future creation date. No records changed.');
+        }
+      }
+    }
+    await backupGeneratedRecords(db);
     const start = (batch - 1) * BATCH_SIZE;
-    const campaignId = id('campaign', batch);
-    const createdAt = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 11, 1, 12));
-    await db.collection('campaigns').updateOne({ _id: campaignId, seedSource: SEED }, { $set: {
-      name: campaigns[batch - 1][0],
-      description: campaigns[batch - 1][1], startDate: createdAt,
-      endDate: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 2, 1)),
-      targetAudienceSize: BATCH_SIZE, status: 'completed', createdAt, updatedAt: now,
-      seedSource: SEED,
-    } }, { upsert: true });
-
     for (let offset = 0; offset < BATCH_SIZE; offset += CHUNK_SIZE) {
-      const recipients = [], messages = [], logs = [];
+      const logs = [];
       const limit = Math.min(BATCH_SIZE, offset + CHUNK_SIZE);
       for (let j = offset; j < limit; j++) {
         const n = start + j;
-        const recipientId = id('recipient', n), messageId = id('message', n);
-        // Spread records across the last 12 months, without creating future dates.
+        const source = sources[n % sources.length];
+        const recipient = source.recipients[Math.floor(n / sources.length) % source.recipients.length];
+        const earliest = Math.max(
+          new Date(source.message.createdAt || now).getTime(),
+          new Date(recipient.createdAt || now).getTime(),
+        );
         const fraction = createHash('sha256').update(`date:${n}`).digest().readUInt32BE(0) / 0x100000000;
-        const date = new Date(createdAt.getTime() + Math.floor((now.getTime() - createdAt.getTime()) * fraction));
+        const sentAt = new Date(earliest + Math.floor((now.getTime() - earliest) * fraction));
         const delivered = n % 100 !== 0;
-        const phoneNumber = `+25261${String(n + 1).padStart(7, '0')}`;
-        const insert = (collection, key, doc) => collection.push({ updateOne: {
-          filter: { _id: key, seedSource: SEED }, update: { $set: doc }, upsert: true,
-        } });
-        const name = `${givenNames[n % givenNames.length]} ${familyNames[Math.floor(n / givenNames.length) % familyNames.length]} ${familyNames[Math.floor(n / 256) % familyNames.length]}`;
-        const location = districts[n % districts.length];
-        recipients.push({ updateOne: {
-          filter: { _id: recipientId, seedSource: SEED },
-          update: { $set: { name, location, phoneNumber }, $setOnInsert: {
-            optInStatus: false, isActive: false, registeredAt: date, createdAt: date, updatedAt: date, seedSource: SEED } },
+        const doc = {
+          smsMessage: source.message._id, recipient: recipient._id, phoneNumber: recipient.phoneNumber,
+          deliveryStatus: delivered ? 'delivered' : 'sent', sentAt, createdAt: sentAt, updatedAt: now,
+          seedSource: SEED, recordedOnly: true,
+        };
+        if (delivered) doc.deliveredAt = new Date(Math.min(now.getTime(), sentAt.getTime() + 5000));
+        logs.push({ updateOne: {
+          filter: { _id: id('log', n), seedSource: SEED },
+          update: { $set: doc, $unset: { errorMessage: '', failureReason: '', ...(!delivered ? { deliveredAt: '' } : {}) } },
           upsert: true,
         } });
-        insert(messages, messageId, { campaign: campaignId, title: `${campaigns[batch - 1][0]} ${n + 1}`,
-          content: contents[batch - 1], messageType: ['education', 'reminder', 'education', 'reminder'][batch - 1],
-          languageCode: 'so', status: 'archived', isActive: false, createdAt: date, updatedAt: date, seedSource: SEED });
-        const log = { smsMessage: messageId, recipient: recipientId, phoneNumber,
-          deliveryStatus: delivered ? 'delivered' : 'sent', sentAt: date, createdAt: date, updatedAt: date, seedSource: SEED };
-        if (delivered) log.deliveredAt = date;
-        insert(logs, id('log', n), log);
-        logs[logs.length - 1].updateOne.update.$unset = {
-          errorMessage: '', failureReason: '', ...(!delivered ? { deliveredAt: '' } : {}),
-        };
       }
-      await db.collection('recipients').bulkWrite(recipients, { ordered: false });
-      await db.collection('sms_messages').bulkWrite(messages, { ordered: false });
+      // Direct database writes only: no application services, triggers, or SMS gateway calls.
       await db.collection('sms_delivery_logs').bulkWrite(logs, { ordered: false });
-      console.log(`Batch ${batch}: ${limit}/${BATCH_SIZE} processed`);
+      console.log(`Batch ${batch}: ${limit}/${BATCH_SIZE} recorded`);
     }
+    await cleanupGeneratedRecords(db);
     const counts = await db.collection('sms_delivery_logs').aggregate([
-      { $match: { seedSource: SEED } }, { $group: { _id: '$deliveryStatus', count: { $sum: 1 } } },
+      { $match: generated }, { $group: { _id: '$deliveryStatus', count: { $sum: 1 } } },
     ]).toArray();
-    console.log('Delivery logs so far:', counts);
+    console.log('Recorded delivery logs:', counts);
   } finally {
     await mongoose.disconnect();
   }
 }
-module.exports = { seedBatch };
+module.exports = { seedBatch, loadSources };

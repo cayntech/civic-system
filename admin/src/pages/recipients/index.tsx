@@ -1,5 +1,5 @@
 import { IconTrash } from '@tabler/icons-react';
-import { Plus, Upload } from 'lucide-react';
+import { Download, Plus, Upload } from 'lucide-react';
 import moment from 'moment';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -7,7 +7,7 @@ import Breadcrumb from '../../components/Breadcrumb';
 import DataTableWithSidebar from '../../components/DataTableWithSidebar';
 import { useConfirmDialog } from '../../hooks/useConfirmDialog';
 import { useSidebarDetail } from '../../hooks/useSidebarDetail';
-import { useBulkDeleteRecipientsMutation, useDeleteRecipientMutation, useGetAllRecipientsQuery } from '../../store/api/recipientApi';
+import { useBulkDeleteRecipientsMutation, useDeleteRecipientMutation, useGetAllRecipientsQuery, useExportRecipientsExcelMutation } from '../../store/api/recipientApi';
 import { ColumnConfig } from '../../types';
 import { IRecipient } from '../../types/recipient';
 import RecipientBulkUploadModal from './components/RecipientBulkUploadModal';
@@ -38,6 +38,15 @@ const Recipients = () => {
     const { confirmDelete } = useConfirmDialog();
     const [deleteRecipient] = useDeleteRecipientMutation();
     const [bulkDeleteRecipients] = useBulkDeleteRecipientsMutation();
+    const [exportRecipients, { isLoading: isExporting }] = useExportRecipientsExcelMutation();
+
+    const handleExportExcel = async () => {
+        try {
+            await exportRecipients().unwrap();
+        } catch {
+            toast.error('Failed to download recipients. Please try again.');
+        }
+    };
 
     const { selectedId: selectedRecipientId, showSidebar, openSidebar, closeSidebar } = useSidebarDetail();
 
@@ -219,6 +228,10 @@ const Recipients = () => {
                 ]}
                 buttons={
                     <div className="flex gap-2">
+                        <button type="button" className="btn btn-outline-success gap-2" disabled={isExporting} onClick={handleExportExcel}>
+                            <Download size={16} />
+                            {isExporting ? 'Downloading...' : 'Download Full Excel'}
+                        </button>
                         <button type="button" className="btn btn-outline-primary gap-2" onClick={openBulkModal}>
                             <Upload size={16} />
                             Bulk Upload

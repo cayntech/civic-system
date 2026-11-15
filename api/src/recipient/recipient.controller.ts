@@ -23,6 +23,7 @@ import {
 } from './policies/recipient.policy';
 import { RecipientService } from './recipient.service';
 import { RecipientDocument } from './schemas/recipient.schema';
+import { excelFile, formatExportDate } from '../common/utils/excel-export';
 
 @ApiTags('Recipients')
 @Controller('recipients')
@@ -89,6 +90,21 @@ export class RecipientController extends BaseController<RecipientDocument> {
     @CheckPolicies(ReadRecipientPolicy)
     async search(@ParseQuery() query: PaginationQueryDto, @User() user: any) {
         return super.search(query, user);
+    }
+
+    @Get('export')
+    @CheckPolicies(ReadRecipientPolicy)
+    @ApiOperation({ summary: 'Download all matching recipients as Excel' })
+    async exportExcel(@ParseQuery() query: PaginationQueryDto, @User() user: any) {
+        const rows = await this.recipientService.findAllForExport(query, user);
+        return excelFile('Recipients', 'Recipients', [
+            'Name', 'Phone Number', 'Location', 'Age', 'Gender', 'Opt In Status', 'Status',
+            'Registered At (EAT)', 'Created At (EAT)',
+        ], rows.map((row: any) => [
+            row.name || '', row.phoneNumber || '', row.location || '', row.age ?? '', row.gender || '',
+            row.optInStatus ? 'Opted In' : 'Opted Out', row.isActive ? 'Active' : 'Inactive',
+            formatExportDate(row.registeredAt), formatExportDate(row.createdAt),
+        ]));
     }
 
     @Get(':id')

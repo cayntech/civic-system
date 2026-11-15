@@ -5,6 +5,7 @@ import { BaseService } from '../common/services/base.service';
 import { Recipient, RecipientDocument } from './schemas/recipient.schema';
 import { normalizePhoneNumber } from '../sms/utils/phone-number.util';
 import { PhoneFormat } from '../sms/enums';
+import { PaginationQueryDto } from '../common/dto/pagination-query.dto';
 import { BulkUploadResponseDto } from './dto/bulk-upload-response.dto';
 import {
   buildBulkUploadResponse,
@@ -20,6 +21,15 @@ export class RecipientService extends BaseService<RecipientDocument> {
         private recipientModel: Model<RecipientDocument> & PaginateModel<RecipientDocument>,
     ) {
         super(recipientModel, Recipient.name);
+    }
+
+    async findAllForExport(params: PaginationQueryDto, user: any) {
+        const filter = {
+            ...params.query,
+            ...this.constructSearchCriteria(params.search?.keyword, params.search?.fields),
+            ...this.getOwnFilter(user),
+        };
+        return this.recipientModel.find(filter).sort(params.options?.sort || { createdAt: -1, _id: -1 }).lean().exec();
     }
 
     override async create(createDto: any, user: any): Promise<RecipientDocument> {

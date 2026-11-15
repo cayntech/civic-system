@@ -1,4 +1,5 @@
 import { BaseApi } from './baseApi';
+import { excelDownloadHandler } from '../../utility/downloadExcel';
 import {
     EnrollmentReportFilter,
     EnrollmentReportResponse,
@@ -44,6 +45,15 @@ const formatReportParams = (params: any) => {
     return formatted;
 };
 
+const reportExportUrl = (path: string, filters: Record<string, any>) => {
+    const params = new URLSearchParams();
+    Object.entries(filters).forEach(([key, value]) => {
+        if (value === undefined || value === null) return;
+        (Array.isArray(value) ? value : [value]).forEach(item => params.append(key, String(item)));
+    });
+    return `${path}?${params.toString()}`;
+};
+
 class ReportsApi extends BaseApi<any> {
     constructor() {
         super('/reports', {
@@ -56,6 +66,18 @@ class ReportsApi extends BaseApi<any> {
         const api = super.createApi();
         return api.injectEndpoints({
             endpoints: (builder) => ({
+                exportSmsExcel: builder.mutation<null, SmsReportFilter>({
+                    query: ({ page, limit, ...filters }) => ({
+                        url: reportExportUrl('/reports/sms/export', filters),
+                        responseHandler: excelDownloadHandler('SMS_Transmission_Logs.xlsx'),
+                    }),
+                }),
+                exportFeedbackExcel: builder.mutation<null, FeedbackReportFilter>({
+                    query: ({ page, limit, ...filters }) => ({
+                        url: reportExportUrl('/reports/feedback/export', filters),
+                        responseHandler: excelDownloadHandler('User_Sentiment.xlsx'),
+                    }),
+                }),
                 getEnrollmentReport: builder.query<EnrollmentReportResponse, EnrollmentReportFilter | undefined>({
                     query: (params = {} as EnrollmentReportFilter) => ({
                         url: `/reports/enrollments`,
@@ -128,6 +150,8 @@ class ReportsApi extends BaseApi<any> {
 export const reportApi = new ReportsApi().createReportsApi();
 
 export const {
+    useExportSmsExcelMutation,
+    useExportFeedbackExcelMutation,
     useGetEnrollmentReportQuery,
     useGetOrderReportQuery,
     useGetUserReportQuery,

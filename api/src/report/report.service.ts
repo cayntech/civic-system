@@ -233,7 +233,7 @@ export class ReportService {
   /**
    * Generate SMS report
    */
-  async getSmsReport(filterDto: SmsReportFilterDto): Promise<SmsReportResponseDto> {
+  async getSmsReport(filterDto: SmsReportFilterDto, exportAll = false): Promise<SmsReportResponseDto> {
     const {
       campaigns = [],
       status = [],
@@ -269,9 +269,9 @@ export class ReportService {
         .find(query)
         .populate({ path: 'smsMessage', populate: { path: 'campaign', select: 'name' } })
         .populate('recipient', 'name phoneNumber')
-        .sort({ createdAt: -1 })
-        .skip(skip)
-        .limit(limit)
+        .sort({ createdAt: -1, _id: -1 })
+        .skip(exportAll ? 0 : skip)
+        .limit(exportAll ? 0 : limit)
         .lean()
         .exec(),
       this.deliveryLogModel.countDocuments(query),
@@ -359,7 +359,7 @@ export class ReportService {
   /**
    * Generate feedback report
    */
-  async getFeedbackReport(filterDto: FeedbackReportFilterDto): Promise<FeedbackReportResponseDto> {
+  async getFeedbackReport(filterDto: FeedbackReportFilterDto, exportAll = false): Promise<FeedbackReportResponseDto> {
     const {
       campaigns = [],
       riskLevels = [],
@@ -390,9 +390,9 @@ export class ReportService {
         .find(query)
         .populate('campaign', 'name')
         .populate('recipient', 'name phoneNumber')
-        .sort({ receivedAt: -1 })
-        .skip(skip)
-        .limit(limit)
+        .sort({ receivedAt: -1, _id: -1 })
+        .skip(exportAll ? 0 : skip)
+        .limit(exportAll ? 0 : limit)
         .lean()
         .exec(),
       this.feedbackModel.countDocuments(query),

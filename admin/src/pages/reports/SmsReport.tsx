@@ -5,7 +5,7 @@ import Breadcrumb from '../../components/Breadcrumb';
 import DataTable from '../../components/datatable';
 import StatCard from '../../components/dashboard/StatCard';
 import ActionButton from '../../components/ActionButton';
-import { useGetSmsReportQuery, useLazyGetSmsReportQuery } from '../../store/api/reportApi';
+import { useGetSmsReportQuery, useExportSmsExcelMutation } from '../../store/api/reportApi';
 import { ColumnConfig } from '../../types/columns';
 import { SmsReportItem, SmsReportFilter } from '../../types/reports';
 
@@ -18,47 +18,13 @@ const SmsReport = () => {
     ];
 
     const { data, isLoading } = useGetSmsReportQuery(filters);
-    const [triggerExportQuery] = useLazyGetSmsReportQuery();
+    const [exportExcel, { isLoading: isExporting }] = useExportSmsExcelMutation();
 
-    const handleExportCsv = async (filename: string) => {
+    const handleExportExcel = async () => {
         try {
-            const exportFilters = { ...filters, page: 1, limit: 10000 };
-            const { data: exportReport } = await triggerExportQuery(exportFilters);
-
-            if (!exportReport?.docs || exportReport.docs.length === 0) {
-                alert('No data to export');
-                return;
-            }
-
-            const headers = ['Recipient Phone', 'Recipient Name', 'Message Content', 'Campaign', 'Status', 'Provider ID', 'Sent At', 'Delivered At', 'Failure Reason'];
-
-            const csvRows = exportReport.docs.map((row: SmsReportItem) => [
-                row.recipient?.phoneNumber || 'N/A',
-                row.recipient?.name || 'N/A',
-                row.smsMessage?.content || 'N/A',
-                row.smsMessage?.campaign?.name || 'N/A',
-                row.deliveryStatus || 'N/A',
-                row.gatewayMessageId || 'N/A',
-                row.sentAt ? moment(row.sentAt).utcOffset(180).format('YYYY-MM-DD HH:mm:ss Z') : 'N/A',
-                row.deliveredAt ? moment(row.deliveredAt).utcOffset(180).format('YYYY-MM-DD HH:mm:ss Z') : 'N/A',
-                row.failureReason || ''
-            ]);
-
-            const csv = [
-                headers.join(','),
-                ...csvRows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
-            ].join('\n');
-
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.setAttribute('download', `${filename}.csv`);
-            link.click();
-            URL.revokeObjectURL(url);
-        } catch (error) {
-            console.error('Export failed:', error);
-            alert('Failed to export data');
+            await exportExcel(filters).unwrap();
+        } catch {
+            alert('Failed to download Excel. Please try again.');
         }
     };
 
@@ -234,10 +200,12 @@ const SmsReport = () => {
                     variant="primary"
                     displayText={
                         <span className="flex items-center gap-2">
-                            <Download size={16} /> Export CSV
+                            <Download size={16} /> Download Full Excel
                         </span>
                     }
-                    onClick={() => handleExportCsv('Sms_Delivery_Report')}
+                    onClick={handleExportExcel}
+                    isLoading={isExporting}
+                    loadingText="Downloading..."
                 />
             </div>
 
@@ -248,10 +216,6 @@ const SmsReport = () => {
                 searchFields={['deliveryStatus', 'failureReason', 'recipient.phoneNumber', 'recipient.name', 'gatewayMessageId']}
                 sortCol="createdAt"
                 idAccessor="_id"
-                exportable={{
-                    enabled: true,
-                    name: 'SMS_Delivery_Report_Current_Page',
-                }}
             />
         </div>
     );
