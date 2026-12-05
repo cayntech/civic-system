@@ -12,3 +12,8 @@ dist/
 # Logs
 *.log
 logs/
+
+# Environment files
+.env
+.env.*
+!.env.example
